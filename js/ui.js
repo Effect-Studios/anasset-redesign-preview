@@ -64,7 +64,7 @@
     commit(label, small, o) {
       o = o || {};
       return '<button class="btn-commit' + (o.disabled ? ' is-disabled' : '') + (o.green ? ' green' : '') + '"' + nav(o) + (o.disabled ? ' aria-disabled="true"' : '') + '>' +
-        '<span class="lbl">' + label + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+        '<span class="lbl">' + label + (small ? '<small' + (/^GHS /.test(small) ? ' class="amt"' : '') + '>' + small + '</small>' : '') + '</span>' +
         '<span class="tile">' + (o.spin ? '<span class="spinner dark"></span>' : U.ic(o.icon || 'arrow_forward')) + '</span></button>';
     },
 

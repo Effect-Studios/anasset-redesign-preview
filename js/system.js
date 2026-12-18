@@ -25,9 +25,23 @@
       '<div class="card">' + U.kv('Compact, under 600 dp', 'One column, bottom bar, sticky action') + U.kv('Medium, 600–839 dp', 'Wider reading column, two-column fields') + U.kv('Expanded, 840 dp and up', 'POS: rail, work area, summary. Driver: map and sheet side by side') + U.kv('Text at 130%', 'Labels wrap, nothing is cut, targets stay 48 dp') + '</div>' +
       sec('Words', 'Simple English. Sentence case. Say what happened and what to do next.') +
       '<div class="card">' + U.kv('Money', 'GHS 1,234.50 everywhere') + U.kv('Date and time', '18 Dec 2026, 10:42') + U.kv('Quantity', '14.5 kg · 14.5x2 on receipts') + U.kv('Sync', 'Sent · Waiting to send · Saved on this phone') + '</div>';
-    if ((P.ui.dir || 'd') === 'd') return nativeSheet(c, app, sw, grid, cols, sec);
+    if ((P.ui.dir || 'e') === 'e') return calSheet(c, app, cols, sec);
+    if (P.ui.dir === 'd') return nativeSheet(c, app, sw, grid, cols, sec);
     const top = app === 'pos' ? U.top({ brand: 'POS', right: U.net(c.off) }) : U.top({ brand: 'Driver', right: U.net(c.off) });
     return top + '<div class="app-body"><div class="stack' + (c.wide ? '' : ' readable') + '" style="padding:' + (c.wide ? '24px 32px;max-width:1100px;margin:0 auto' : '16px') + '">' + body + '</div></div>';
+  }
+
+
+  function calSheet(c, app, cols, sec) {
+    const sw = (name, v, hex, note) => '<div class="li" style="cursor:default"><span style="width:32px;height:32px;border-radius:8px;background:var(' + v + ');border:1px solid var(--e-line);flex:none"></span><div class="main"><div class="t-body">' + name + '</div><div class="t-sub">' + hex + ' · ' + note + '</div></div></div>';
+    const body =
+      '<div><div class="t-title">Design rules</div><div class="t-sub" style="margin-top:4px">Every value comes from Anasset’s admin app, Android sizes or real apps. Source: docs/ui-specs/2026-12-18-ui-calibration.md.</div></div>' +
+      '<div class="t-head" style="margin-top:8px">Colour</div><div class="card flush list">' + sw('Canvas', '--e-canvas', '#F5F5F5', 'screen background') + sw('Surface', '--e-surface', '#FFFFFF', 'cards, bars, sheets') + sw('Ink', '--e-ink', '#141414', 'text') + sw('Muted', '--e-muted', '#6E6E6E', 'supporting text') + sw('Line', '--e-line', '#E5E5E5', 'dividers') + sw('Primary', '--e-primary', '#0F2493', 'actions and selection') + sw('Success', '--e-ok', '#067647', 'sent, saved') + sw('Warning', '--e-warn', '#B54708', 'waiting, offline') + sw('Error', '--e-err', '#D92D20', 'refused, failed') + '</div>' +
+      '<div class="t-head" style="margin-top:8px">Type</div><div class="card" style="padding:16px"><div class="t-title">Page title · 22 Urbanist 600</div><div class="t-head" style="margin-top:12px">Section · 16 Inter 600</div><div class="t-body" style="margin-top:8px">Body · 16 Inter 400. Deliver 14.5 kg × 12.</div><div class="t-sub" style="margin-top:4px">Supporting · 14 Inter 400</div><div class="t-hero" style="margin-top:12px">GHS 560.80</div><div class="t-sub">Amount to pay · 28 Inter 600 · shown once</div></div>' +
+      '<div class="t-head" style="margin-top:8px">Controls</div><div class="card stack" style="padding:16px">' + U.field({ label: 'Quantity filled', value: '14.5', unit: 'kg' }) + U.field({ label: 'Opening density', opt: true, value: '0.62', unit: 'kg/L', err: 'Enter a density between 0.5000 and 0.5900 kg/L.' }) + '<div class="seg">' + ['Cash', 'Mobile Money', 'Card'].map((z, i) => '<button class="choice pay' + (i === 0 ? ' on' : '') + '"><span class="big" style="font-size:calc(15px * var(--fs))">' + z + '</span></button>').join('') + '</div>' + U.commit('Confirm sale', 'GHS 560.80') + '<div class="grid-2">' + U.btn('Secondary', { kind: 'outline' }) + U.btn('Text action', { kind: 'text' }) + '</div></div>' +
+      '<div class="t-head" style="margin-top:8px">Status</div><div class="card" style="padding:16px"><div class="row wrap" style="gap:16px">' + U.badge('ok', 'Sent') + U.badge('wait', 'Waiting to send') + U.badge('bad', 'Refused') + '</div><div style="margin-top:12px">' + U.banner('wait', 'cloud_off', '<b>Saved on this phone.</b> 1 change is waiting to send.') + '</div></div>';
+    const top = app === 'pos' ? U.top({ brand: 'POS', right: U.net(c.off) }) : U.top({ brand: 'Driver', right: U.net(c.off) });
+    return top + '<div class="app-body"><div class="stack' + (c.wide ? '' : ' readable') + '" style="padding:' + (c.wide ? '24px 32px;max-width:900px;margin:0 auto' : '16px') + '">' + body + '</div></div>';
   }
 
   function nativeSheet(c, app, sw0, grid, cols, sec) {

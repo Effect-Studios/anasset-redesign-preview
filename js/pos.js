@@ -70,7 +70,7 @@
   }
   function topMain(c, on) {
     const pending = c.off ? 2 : 0;
-    if (c.medium && P.ui.dir === 'd') {
+    if (c.medium && ['d', 'e'].includes(P.ui.dir)) {
       const rail = '<nav class="m3-rail" aria-label="Main"><button class="fab" data-act="posNewSale" data-go="pos-home" aria-label="New sale">' + ic('add') + '</button>' +
         navItems(c).filter(i => i.id !== 'pos-more').map(i => '<button class="item' + (i.id === on ? ' on' : '') + '" data-go="' + i.go + '" data-replace><span class="pip">' + ic(i.icon, i.id === on ? 'fill' : '') + (i.count ? '<span class="count">' + i.count + '</span>' : '') + '</span>' + i.label + '</button>').join('') +
         '<span class="spacer"></span><button class="item' + (on === 'pos-more' ? ' on' : '') + '" data-go="pos-more" data-replace><span class="pip">' + ic('account_circle') + '</span>Account</button></nav>';
@@ -85,7 +85,7 @@
     }
     return '<header class="topbar" style="padding-left:4px">' + U.brand('POS') + '<div class="grow"></div>' + U.net(c.off, pending) + '<span style="width:8px"></span></header>';
   }
-  const bottomNav = (c, on) => (c.wide || (c.medium && P.ui.dir === 'd')) ? '' : U.navbar(navItems(c), on);
+  const bottomNav = (c, on) => (c.wide || (c.medium && ['d', 'e'].includes(P.ui.dir))) ? '' : U.navbar(navItems(c), on);
   const sub = (c, title, subtitle, right) => U.top({ back: true, title, sub: subtitle, right: (right || '') + (c.off ? U.net(true) : '') });
 
   // ---------- shared sale pieces ----------
@@ -170,11 +170,12 @@
 
   function totalHero(c) {
     const s = S();
+    if (P.ui.dir === 'e') return '';
     return '<div class="hero"><div class="t-kicker">Total to pay</div><div class="t-hero" style="margin-top:4px">' + M(total()) + '</div><div class="t-sub accent" style="margin-top:6px;color:var(--sky)">' + ic('check', 'xs') + ' ' + TYPES[s.type].name + ' · ' + linesText() + (s.cust === 'sel' && s.type !== 'bulk' ? ' · ' + CUST.name : '') + '</div></div>';
   }
   function breakdown(c) {
     const s = S();
-    return '<div class="card">' + U.kv('Subtotal', M(subtotal())) + (s.type === 'bulk' && s.cust === 'sel' ? U.kv('Customer discount (2.5%)', '−' + M(subtotal() * 0.025), 'minus') : '') + (vouch() ? U.kv('Voucher', '−' + M(vouch()), 'minus') : '') + U.kv('Payment', s.pay || '<span style="color:var(--wait)">Not chosen</span>') + U.kv('Customer', s.cust === 'sel' ? (s.type === 'bulk' ? 'Tema Gas Distributors' : CUST.name) : 'Not recorded') + '</div>';
+    return '<div class="card">' + U.kv('Subtotal', M(subtotal())) + (s.type === 'bulk' && s.cust === 'sel' ? U.kv('Customer discount (2.5%)', '−' + M(subtotal() * 0.025), 'minus') : '') + (vouch() ? U.kv('Voucher', '−' + M(vouch()), 'minus') : '') + U.kv('Payment', s.pay || '<span style="color:var(--wait)">Not chosen</span>') + U.kv('Customer', s.cust === 'sel' ? (s.type === 'bulk' ? 'Tema Gas Distributors' : CUST.name) : 'Not recorded') + (P.ui.dir === 'e' ? U.kv('Total to pay', M(total()), 'total') : '') + '</div>';
   }
   function commitHtml(c, go) {
     const ok = valid() && !(c.off && S().voucher === 'applied');
