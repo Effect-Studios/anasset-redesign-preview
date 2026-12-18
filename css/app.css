@@ -474,5 +474,5 @@
   .net-pill .short { display: inline; }
   .net-pill { padding: 0 10px; }
   .brand-lockup { gap: 8px; padding-left: 8px; }
-  .brand-lockup .wm { height: 15px; }
+  .brand-lockup .wm { display: none; }
 }

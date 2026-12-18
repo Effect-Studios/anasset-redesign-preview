@@ -45,10 +45,10 @@
     const donePts = pts.slice(0, doneUpTo + 2);
     const donePath = donePts.length > 1 ? donePts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') : '';
     let svg = '<svg viewBox="0 ' + vbY + ' 600 ' + vbH + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Route map">' +
-      '<rect y="' + vbY + '" width="600" height="' + vbH + '" fill="#0A1540"/>' +
-      '<path d="M0 300 C120 280 200 330 330 310 S520 280 600 330 L600 ' + (vbY + vbH) + ' L0 ' + (vbY + vbH) + 'Z" fill="#0C2160"/>' +
-      '<g stroke="rgba(255,255,255,.07)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 60 L610 90"/><path d="M-10 -60 L610 -20"/><path d="M-10 420 L610 380"/><path d="M40 -400 L140 800"/><path d="M-10 250 L610 230"/><path d="M380 -400 L240 800"/><path d="M440 -400 L600 800"/></g>' +
-      '<g stroke="rgba(255,255,255,.045)" stroke-width="4" fill="none"><path d="M0 170 L600 140"/><path d="M180 -400 L260 800"/><path d="M460 -400 L340 800"/><path d="M0 120 L250 30"/><path d="M350 360 L600 200"/></g>' +
+      '<rect class="m-bg" y="' + vbY + '" width="600" height="' + vbH + '" fill="#0A1540"/>' +
+      '<path d="M0 300 C120 280 200 330 330 310 S520 280 600 330 L600 ' + (vbY + vbH) + ' L0 ' + (vbY + vbH) + 'Z" class="m-sea" fill="#0C2160"/>' +
+      '<g class="m-road" stroke="rgba(255,255,255,.07)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 60 L610 90"/><path d="M-10 -60 L610 -20"/><path d="M-10 420 L610 380"/><path d="M40 -400 L140 800"/><path d="M-10 250 L610 230"/><path d="M380 -400 L240 800"/><path d="M440 -400 L600 800"/></g>' +
+      '<g class="m-road2" stroke="rgba(255,255,255,.045)" stroke-width="4" fill="none"><path d="M0 170 L600 140"/><path d="M180 -400 L260 800"/><path d="M460 -400 L340 800"/><path d="M0 120 L250 30"/><path d="M350 360 L600 200"/></g>' +
       '<path d="' + path + '" stroke="#00BAED" stroke-opacity=".55" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>' +
       (donePath ? '<path d="' + donePath + '" stroke="#00B849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : '') +
       '<g font-family="Urbanist,sans-serif" font-weight="700" font-size="13">' +
@@ -264,7 +264,7 @@
   function authShell(c, inner) {
     const art = '<div style="position:relative;overflow:hidden;background:var(--chrome);color:var(--chrome-ink);padding:' + (c.medium ? '56px 32px 40px' : '40px 24px 32px') + '"><div style="position:absolute;right:-40px;top:-30px;width:220px;height:180px;border-radius:50%;background:var(--sky);filter:blur(60px);opacity:.28"></div>' +
       '<div class="row" style="gap:12px;position:relative"><span class="brand-chip" style="width:52px;height:52px"><img src="assets/flame.png" alt="" style="height:34px"></span><div><img src="assets/wordmark-white.png" alt="anasset" style="height:24px;display:block"><span class="app-tag" style="display:inline-block;margin-top:6px">Driver</span></div></div></div>';
-    if (c.wide) return '<div class="panes"><div class="pane-main" style="position:relative;overflow:hidden;background:var(--chrome);justify-content:center;padding:48px"><div style="position:absolute;right:-80px;top:-60px;width:420px;height:320px;border-radius:50%;background:var(--sky);filter:blur(90px);opacity:.22"></div>' + art.replace(/<div style="position:absolute[^>]*><\/div>/, '').replace('padding:56px 32px 40px', 'padding:0;background:transparent') + '<div class="t-title" style="color:#fff;margin-top:28px;max-width:420px">Deliver, record and return the truck. Your work is saved on the phone when the signal drops.</div></div><div class="pane-main" style="justify-content:center"><div style="max-width:440px;width:100%;margin:0 auto;padding:32px">' + inner + '</div></div></div>';
+    if (c.wide) return '<div class="panes"><div class="pane-main" style="position:relative;overflow:hidden;background:var(--chrome);justify-content:center;padding:48px"><div style="position:absolute;right:-80px;top:-60px;width:420px;height:320px;border-radius:50%;background:var(--sky);filter:blur(90px);opacity:.22"></div>' + art.replace(/<div style="position:absolute[^>]*><\/div>/, '').replace('padding:56px 32px 40px', 'padding:0;background:transparent') + '<div class="t-title" style="color:var(--chrome-ink);margin-top:28px;max-width:420px">Deliver, record and return the truck. Your work is saved on the phone when the signal drops.</div></div><div class="pane-main" style="justify-content:center"><div style="max-width:440px;width:100%;margin:0 auto;padding:32px">' + inner + '</div></div></div>';
     return '<div class="app-body">' + art + '<div class="' + (c.medium ? 'readable' : '') + '" style="padding:24px">' + inner + '</div></div>';
   }
 

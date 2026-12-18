@@ -11,7 +11,7 @@
 
   const P = window.P = {
     screens: {}, order: [], actions: {}, groups: {},
-    ui: { app: 'pos', device: 'tabL', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
+    ui: { dir: 'a', app: 'pos', device: 'tabL', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
     stack: [], cur: null, params: {}
   };
 
@@ -56,10 +56,12 @@
     const dev = els.device;
     dev.className = 'device ' + d.cls;
     dev.dataset.theme = P.ui.theme;
+    dev.dataset.dir = P.ui.dir || 'a';
     dev.style.width = d.w + 'px';
     dev.style.height = d.h + 'px';
     dev.style.setProperty('--fs', P.ui.fs);
     els.app.innerHTML = s.render(ctx());
+    if (P.ui.dir && P.ui.dir !== 'a' && P.ui.theme !== 'dark') els.app.querySelectorAll('img[src$="wordmark-white.png"]').forEach(i => { i.src = 'assets/wordmark-navy.png'; });
     els.app.querySelectorAll('.app-body').forEach(b => { b.scrollTop = 0; });
     fit();
     renderNav();
@@ -129,7 +131,7 @@
     const guide = app === 'pos'
       ? [['pos-home', 'Sell gas and confirm a sale'], ['pos-fill', 'Phone: fill form and review'], ['pos-dup-possible', 'Duplicate warning'], ['pos-receipt', 'Receipt with New sale'], ['pos-shift', 'Shift readings'], ['pos-sup-home', 'Supervisor reports']]
       : [['drv-home-active', 'Trip sheet on the map'], ['drv-unload-handover', 'Record cylinders handed over'], ['drv-unload-submit', 'Review and submit a delivery'], ['drv-home-return', 'Return the truck'], ['drv-dropoff', 'Record the parking point'], ['drv-home-due', 'Start a trip']];
-    let html = '<div class="sh-guide"><b>Start here</b><span>Tap a step, then use the app as a cashier or driver would. Switch device, theme, text size and network above.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
+    let html = '<div class="sh-guide"><b>Start here</b><span>Pick a Direction above: A, B or C. Every screen works in all three. Tap a step, then use the app as a cashier or driver would.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
     let group = null;
     P.order.forEach(id => {
       const s = P.screens[id];
@@ -146,7 +148,8 @@
 
   function renderNotes(s) {
     const n = s.notes || {};
-    let h = '<h2>' + esc(s.title) + '</h2><div class="where">' + esc(s.group) + (s.state ? ' · ' + esc(s.state) : '') + '</div>';
+    const DIRN = { a: 'Direction A · Navy chrome, light work area', b: 'Direction B · Sky counter with product pictures', c: 'Direction C · Clean white with gradient selection' };
+    let h = '<div class="tag" style="margin-bottom:10px">' + DIRN[P.ui.dir || 'a'] + '</div><h2>' + esc(s.title) + '</h2><div class="where">' + esc(s.group) + (s.state ? ' · ' + esc(s.state) : '') + '</div>';
     if (n.what) h += '<p>' + n.what + '</p>';
     if (n.roles) h += '<h4>Who sees it</h4><p>' + n.roles + '</p>';
     if (n.changed && n.changed.length) h += '<h4>What changes</h4><ul>' + n.changed.map(x => '<li>' + x + '</li>').join('') + '</ul>';
@@ -159,6 +162,7 @@
 
   // ---------- controls ----------
   const CONTROLS = [
+    { key: 'dir', label: 'Direction', opts: [['a', 'A · Navy'], ['b', 'B · Sky'], ['c', 'C · Clean']] },
     { key: 'app', label: 'App', opts: [['pos', 'POS'], ['driver', 'Driver']] },
     { key: 'device', label: 'Device', opts: [['phone', 'Phone'], ['small', 'Small'], ['tabL', 'Tablet ⟷'], ['tabP', 'Tablet ↕']] },
     { key: 'theme', label: 'Theme', opts: [['light', 'Light'], ['dark', 'Dark']] },
@@ -230,6 +234,7 @@
     // Optional link settings: ?device=phone&theme=dark&fs=1.3&net=off&role=supervisor&crew=assistant
     const q = new URLSearchParams(location.search);
     if (q.get('device') && DEVICES[q.get('device')]) P.ui.device = q.get('device');
+    if (['a', 'b', 'c'].includes(q.get('dir'))) P.ui.dir = q.get('dir');
     if (q.get('theme')) P.ui.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
     if (q.get('fs')) P.ui.fs = parseFloat(q.get('fs')) || 1;
     if (q.get('net')) P.ui.net = q.get('net') === 'off' ? 'off' : 'on';
