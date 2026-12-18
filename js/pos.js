@@ -70,7 +70,7 @@
   }
   function topMain(c, on) {
     const pending = c.off ? 2 : 0;
-    if (c.wide && P.ui.dir === 'd') {
+    if (c.medium && P.ui.dir === 'd') {
       const rail = '<nav class="m3-rail" aria-label="Main"><button class="fab" data-act="posNewSale" data-go="pos-home" aria-label="New sale">' + ic('add') + '</button>' +
         navItems(c).filter(i => i.id !== 'pos-more').map(i => '<button class="item' + (i.id === on ? ' on' : '') + '" data-go="' + i.go + '" data-replace><span class="pip">' + ic(i.icon, i.id === on ? 'fill' : '') + (i.count ? '<span class="count">' + i.count + '</span>' : '') + '</span>' + i.label + '</button>').join('') +
         '<span class="spacer"></span><button class="item' + (on === 'pos-more' ? ' on' : '') + '" data-go="pos-more" data-replace><span class="pip">' + ic('account_circle') + '</span>Account</button></nav>';
@@ -85,7 +85,7 @@
     }
     return '<header class="topbar" style="padding-left:4px">' + U.brand('POS') + '<div class="grow"></div>' + U.net(c.off, pending) + '<span style="width:8px"></span></header>';
   }
-  const bottomNav = (c, on) => c.wide ? '' : U.navbar(navItems(c), on);
+  const bottomNav = (c, on) => (c.wide || (c.medium && P.ui.dir === 'd')) ? '' : U.navbar(navItems(c), on);
   const sub = (c, title, subtitle, right) => U.top({ back: true, title, sub: subtitle, right: (right || '') + (c.off ? U.net(true) : '') });
 
   // ---------- shared sale pieces ----------

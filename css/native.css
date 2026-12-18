@@ -309,3 +309,35 @@
 .device[data-dir='d'] .actionbar:has(> .sumline) > .sumline::before { content: 'Total to pay'; font-size: calc(12px * var(--fs)); font-weight: 500; letter-spacing: .4px; color: var(--md-on-surface-variant); }
 /* the check mark appears only on payment choices; size chips keep their two lines clean */
 .device[data-dir='d'] .choice:not(.pay).on .big::before { content: none; }
+
+/* ---------- alignment with Compose Material 3 1.5 tokens (research, 18 Dec) ---------- */
+/* type: Display small 36/44 (45/52 from 600 dp), Headline medium 28/36, Title large 22/28 */
+.device[data-dir='d'] .t-hero { font-size: calc(36px * var(--fs)); line-height: 1.22; letter-spacing: 0; }
+.device[data-dir='d'] .t-title { font-size: calc(28px * var(--fs)); line-height: 1.29; font-weight: 500; }
+.device[data-dir='d'] .t-head { font-size: calc(22px * var(--fs)); line-height: 1.27; font-weight: 500; }
+@container app (min-width: 600px) { .device[data-dir='d'] .t-hero { font-size: calc(45px * var(--fs)); line-height: 1.16; } }
+/* shapes: cards L 16, grouped lists 16 outer / 4 inner with 2 dp gaps, connected groups 2 dp gaps */
+.device[data-dir='d'] .card { border-radius: 16px; }
+.device[data-dir='d'] .card.tight { border-radius: 16px; }
+.device[data-dir='d'] .card.list > * { border-radius: 4px; }
+.device[data-dir='d'] .card.list > *:first-child { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+.device[data-dir='d'] .card.list > *:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+.device[data-dir='d'] .seg { gap: 2px; }
+.device[data-dir='d'] .seg.sizes { gap: 4px; }
+/* pressed shapes: round buttons morph to 12 dp corners; the M main action goes from 16 to 12 */
+.device[data-dir='d'] .btn:active { border-radius: 12px; }
+.device[data-dir='d'] .btn-commit:active { border-radius: 12px; transform: scale(.99); }
+/* L button (96 dp, 24 sp, 28 dp corners) for the tablet "Confirm sale" */
+.device[data-dir='d'] .pane-aside .actionbar > .btn-commit { min-height: 96px; border-radius: 28px; font-size: calc(24px * var(--fs)); padding: 0 28px 0 32px; }
+.device[data-dir='d'] .pane-aside .actionbar > .btn-commit .lbl small { font-size: calc(15px * var(--fs)); }
+.device[data-dir='d'] .pane-aside .actionbar > .btn-commit .tile .ms { font-size: 32px; }
+.device[data-dir='d'] .pane-aside .actionbar > .btn-commit:active { border-radius: 16px; }
+/* flexible navigation bar 64 dp with a 56 x 32 dp indicator; rail 96 dp */
+.device[data-dir='d'] .navbar { padding: 6px 4px 10px; }
+.device[data-dir='d'] .navbar button { min-height: 52px; }
+.device[data-dir='d'] .navbar button .pip { width: 56px; }
+.device[data-dir='d'] .m3-rail { width: 96px; }
+.device[data-dir='d'] .m3-rail ~ .topbar, .device[data-dir='d'] .m3-rail ~ .panes, .device[data-dir='d'] .m3-rail ~ .app-body { margin-left: 96px; }
+.device[data-dir='d'] .m3-rail button.item { width: 88px; }
+/* loading indicator 48 dp */
+.device[data-dir='d'] .spinner { width: 48px; height: 48px; }
