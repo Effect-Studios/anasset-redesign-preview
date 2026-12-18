@@ -11,7 +11,7 @@
 
   const P = window.P = {
     screens: {}, order: [], actions: {}, groups: {},
-    ui: { dir: 'a', app: 'pos', device: 'tabL', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
+    ui: { dir: 'a', app: 'pos', device: 'phone', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
     stack: [], cur: null, params: {}
   };
 
@@ -27,10 +27,10 @@
 
   // ---------- persistence ----------
   try {
-    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui') || 'null');
+    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui-v2') || 'null');
     if (saved) Object.assign(P.ui, saved);
   } catch (e) { /* storage unavailable */ }
-  function saveUi() { try { localStorage.setItem('anasset-preview-ui', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
+  function saveUi() { try { localStorage.setItem('anasset-preview-ui-v2', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
 
   // ---------- context passed to every screen ----------
   function ctx() {
@@ -192,7 +192,6 @@
       P.stack = [];
       P.cur = v === 'pos' ? 'pos-home' : 'drv-home-active';
       P.params = {};
-      P.ui.device = v === 'pos' ? (P.ui.device === 'phone' || P.ui.device === 'small' ? P.ui.device : 'tabL') : P.ui.device;
     }
     if (k === 'role' && P.screens[P.cur] && P.screens[P.cur].roleHome) {
       P.stack = [];
@@ -233,6 +232,7 @@
 
     // Optional link settings: ?device=phone&theme=dark&fs=1.3&net=off&role=supervisor&crew=assistant
     const q = new URLSearchParams(location.search);
+    if (window.innerWidth <= 760 && !q.get('device') && DEVICES[P.ui.device].w > 600) P.ui.device = 'phone';
     if (q.get('device') && DEVICES[q.get('device')]) P.ui.device = q.get('device');
     if (['a', 'b', 'c'].includes(q.get('dir'))) P.ui.dir = q.get('dir');
     if (q.get('theme')) P.ui.theme = q.get('theme') === 'dark' ? 'dark' : 'light';

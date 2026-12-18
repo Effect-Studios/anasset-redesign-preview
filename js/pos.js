@@ -220,7 +220,7 @@
       if (c.wide) return tabletWorkspace(c);
       const s = S();
       return sub(c, TYPES[s.type].name, STATION + ' · Rate ' + M(RATE) + ' per kg') + '<div class="app-body"><div class="stack' + (c.medium ? ' readable' : '') + '" style="padding:16px">' + customerBlock(c) + linesBlock(c) + payBlock(c) + '</div></div>' +
-        '<div class="actionbar"><div class="sumline"><span class="t-sub">' + linesText() + '</span><b class="t-head t-money">' + M(subtotal()) + '</b></div>' + commitHtml(c, 'pos-review') + '</div>';
+        '<div class="actionbar"><div class="sumline"><span class="t-sub">' + linesText() + (vouch() ? ' · voucher −' + M(vouch()) : '') + '</span><b class="t-head t-money">' + M(total()) + '</b></div>' + commitHtml(c, 'pos-review') + '</div>';
     }),
     notes: { what: 'The sale form on a phone. The running total is always visible above the button.', changed: ['Cylinder sizes are large chips with the price for each size.', 'Count uses a 48 dp stepper.', 'Payment methods are visible choices, not a hidden dropdown.', 'The button explains what is missing.'], try: ['Tap a size.', 'Use + and −.', 'Tap Add another cylinder.', 'Pick a payment method, then Review sale.'], keep: ['Quantity filled allows at most 2 decimals.', 'Same-size lines stay as separate rows.', 'Up to 10 lines.'] }
   });
