@@ -70,6 +70,12 @@
   }
   function topMain(c, on) {
     const pending = c.off ? 2 : 0;
+    if (c.wide && P.ui.dir === 'd') {
+      const rail = '<nav class="m3-rail" aria-label="Main"><button class="fab" data-act="posNewSale" data-go="pos-home" aria-label="New sale">' + ic('add') + '</button>' +
+        navItems(c).filter(i => i.id !== 'pos-more').map(i => '<button class="item' + (i.id === on ? ' on' : '') + '" data-go="' + i.go + '" data-replace><span class="pip">' + ic(i.icon, i.id === on ? 'fill' : '') + (i.count ? '<span class="count">' + i.count + '</span>' : '') + '</span>' + i.label + '</button>').join('') +
+        '<span class="spacer"></span><button class="item' + (on === 'pos-more' ? ' on' : '') + '" data-go="pos-more" data-replace><span class="pip">' + ic('account_circle') + '</span>Account</button></nav>';
+      return rail + '<header class="topbar" style="padding-left:16px;gap:12px">' + U.brand('POS') + '<div style="line-height:1.25;margin-left:8px"><div style="font-weight:600;font-size:calc(16px * var(--fs))">' + STATION + '</div><div style="font-size:calc(13px * var(--fs));color:var(--muted)">' + USER + ' · ' + ROLE_NAME[c.role] + (canSell(c) ? ' · Morning shift open' : '') + '</div></div><div class="grow"></div>' + U.net(c.off, pending) + '<span style="width:8px"></span></header>';
+    }
     if (c.wide) {
       const tabs = navItems(c).filter(i => i.id !== 'pos-more').map(i => '<button class="btn" style="min-height:44px;padding:0 14px;background:' + (i.id === on ? 'rgba(0,186,237,.16)' : 'transparent') + ';color:' + (i.id === on ? 'var(--chrome-ink)' : 'var(--chrome-muted)') + ';font-size:calc(15px * var(--fs))" data-go="' + i.go + '" data-replace>' + ic(i.icon, 'sm' + (i.id === on ? ' fill' : '')) + i.label + (i.count ? '<span class="badge wait" style="min-height:20px;padding:0 6px;margin-left:2px">' + i.count + '</span>' : '') + '</button>').join('');
       return '<header class="topbar" style="padding-left:12px;gap:8px">' + U.brand('POS') +
@@ -188,7 +194,7 @@
   }
 
   function phoneHome(c) {
-    const greet = '<div style="background:var(--chrome);color:var(--chrome-ink);padding:16px 16px 20px;border-bottom:1px solid var(--chrome-line)"><div class="t-sub" style="color:var(--chrome-muted)">' + STATION + ' · Morning shift open</div><div class="t-title" style="margin:2px 0 14px">Hello, Ama</div>' +
+    const greet = '<div class="greet" style="background:var(--chrome);color:var(--chrome-ink);padding:16px 16px 20px;border-bottom:1px solid var(--chrome-line)"><div class="t-sub" style="color:var(--chrome-muted)">' + STATION + ' · Morning shift open</div><div class="t-title" style="margin:2px 0 14px">Hello, Ama</div>' +
       '<div class="t-kicker" style="color:var(--chrome-muted);margin-bottom:8px">Start a sale</div>' + saleTypeCards(c, null, c.medium ? 3 : 2) + '</div>';
     const pending = c.off ? '<div style="padding:16px 16px 0">' + U.banner('wait', 'cloud_off', '<b>2 sales are saved on this phone.</b> They send with their original time when the signal returns.', U.btn('Retry', { kind: 'outline', act: 'toastPos', arg: 'Still offline. Sales stay saved.' })) + '</div>' : '';
     const rejected = c.role === 'supervisor' ? '<div style="padding:16px 16px 0">' + U.banner('bad', 'assignment_return', '<b>Report for 16 Dec was returned.</b> Cash banked does not match the till. Review and correct it.', U.btn('Open', { kind: 'outline', go: 'pos-report-rejected' })) + '</div>' : '';
@@ -219,7 +225,8 @@
     render: T(c => {
       if (c.wide) return tabletWorkspace(c);
       const s = S();
-      return sub(c, TYPES[s.type].name, STATION + ' · Rate ' + M(RATE) + ' per kg') + '<div class="app-body"><div class="stack' + (c.medium ? ' readable' : '') + '" style="padding:16px">' + customerBlock(c) + linesBlock(c) + payBlock(c) + '</div></div>' +
+      const chips = '<div class="chiprow" role="tablist" aria-label="Sale type">' + Object.keys(TYPES).map(k => '<button class="chip' + (k === s.type ? ' on' : '') + '" role="tab" aria-selected="' + (k === s.type) + '" ' + (k === 'acc' ? 'data-go="pos-acc"' : k === 'pick' ? 'data-go="pos-pickups"' : 'data-act="posType" data-arg="' + k + '"') + '>' + ic(TYPES[k].icon, 'sm') + TYPES[k].name + '</button>').join('') + '</div>';
+      return sub(c, TYPES[s.type].name, STATION + ' · Rate ' + M(RATE) + ' per kg') + '<div class="app-body"><div class="stack' + (c.medium ? ' readable' : '') + '" style="padding:12px 16px 16px">' + chips + customerBlock(c) + linesBlock(c) + payBlock(c) + '</div></div>' +
         '<div class="actionbar"><div class="sumline"><span class="t-sub">' + linesText() + (vouch() ? ' · voucher −' + M(vouch()) : '') + '</span><b class="t-head t-money">' + M(total()) + '</b></div>' + commitHtml(c, 'pos-review') + '</div>';
     }),
     notes: { what: 'The sale form on a phone. The running total is always visible above the button.', changed: ['Cylinder sizes are large chips with the price for each size.', 'Count uses a 48 dp stepper.', 'Payment methods are visible choices, not a hidden dropdown.', 'The button explains what is missing.'], try: ['Tap a size.', 'Use + and −.', 'Tap Add another cylinder.', 'Pick a payment method, then Review sale.'], keep: ['Quantity filled allows at most 2 decimals.', 'Same-size lines stay as separate rows.', 'Up to 10 lines.'] }

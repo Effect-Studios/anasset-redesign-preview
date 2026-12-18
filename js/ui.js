@@ -12,6 +12,25 @@
     return a;
   }
 
+
+  // Material 3 Expressive shapes (cookie, clover, sunny, flower) and the wavy progress mask.
+  (function () {
+    const poly = (n, r0, a, steps) => {
+      let d = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const r = r0 + a * Math.cos(n * t);
+        const x = 50 + r * 100 * Math.cos(t - Math.PI / 2), y = 50 + r * 100 * Math.sin(t - Math.PI / 2);
+        d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+      }
+      return d + 'Z';
+    };
+    const uri = d => 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='" + d + "'/></svg>") + '")';
+    const wave = 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 6 Q6 1 12 6 T24 6' stroke='black' stroke-width='4' fill='none' stroke-linecap='round'/></svg>") + '")';
+    const css = ':root{--shape-cookie:' + uri(poly(9, .455, .045, 360)) + ';--shape-clover:' + uri(poly(4, .40, .10, 360)) + ';--shape-sunny:' + uri(poly(8, .45, .05, 360)) + ';--shape-flower:' + uri(poly(6, .43, .07, 360)) + ';--wave:' + wave + '}';
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  })();
+
   const U = window.U = {
     nav,
     ic: (name, cls) => '<span class="ms ' + (cls || '') + '" aria-hidden="true">' + name + '</span>',

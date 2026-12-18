@@ -11,7 +11,7 @@
 
   const P = window.P = {
     screens: {}, order: [], actions: {}, groups: {},
-    ui: { dir: 'a', app: 'pos', device: 'phone', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
+    ui: { dir: 'd', app: 'pos', device: 'phone', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
     stack: [], cur: null, params: {}
   };
 
@@ -27,10 +27,10 @@
 
   // ---------- persistence ----------
   try {
-    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui-v2') || 'null');
+    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui-v3') || 'null');
     if (saved) Object.assign(P.ui, saved);
   } catch (e) { /* storage unavailable */ }
-  function saveUi() { try { localStorage.setItem('anasset-preview-ui-v2', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
+  function saveUi() { try { localStorage.setItem('anasset-preview-ui-v3', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
 
   // ---------- context passed to every screen ----------
   function ctx() {
@@ -67,6 +67,7 @@
     renderNav();
     renderNotes(s);
     if (location.hash.slice(1) !== P.cur) history.replaceState(null, '', '#' + P.cur);
+    if (P._anim) { const a = P._anim; els.app.classList.remove('m3-push', 'm3-pop'); void els.app.offsetWidth; els.app.classList.add(a); setTimeout(() => els.app.classList.remove(a), 340); P._anim = null; }
     if (s.mount) s.mount(els.app, ctx());
   }
   P.render = render;
@@ -95,6 +96,7 @@
   // ---------- navigation ----------
   P.go = function (id, params, replace) {
     if (!P.screens[id]) return;
+    P._anim = replace ? 'm3-push' : 'm3-push';
     if (P.cur && !replace) P.stack.push({ id: P.cur, params: P.params });
     P.cur = id;
     P.params = params || {};
@@ -102,6 +104,7 @@
   };
   P.back = function () {
     const prev = P.stack.pop();
+    P._anim = 'm3-pop';
     if (prev) { P.cur = prev.id; P.params = prev.params; render(); }
   };
   P.jump = function (id) { P.stack = []; P.go(id, {}, true); };
@@ -131,7 +134,7 @@
     const guide = app === 'pos'
       ? [['pos-home', 'Sell gas and confirm a sale'], ['pos-fill', 'Phone: fill form and review'], ['pos-dup-possible', 'Duplicate warning'], ['pos-receipt', 'Receipt with New sale'], ['pos-shift', 'Shift readings'], ['pos-sup-home', 'Supervisor reports']]
       : [['drv-home-active', 'Trip sheet on the map'], ['drv-unload-handover', 'Record cylinders handed over'], ['drv-unload-submit', 'Review and submit a delivery'], ['drv-home-return', 'Return the truck'], ['drv-dropoff', 'Record the parking point'], ['drv-home-due', 'Start a trip']];
-    let html = '<div class="sh-guide"><b>Start here</b><span>Pick a Direction above: A, B or C. Every screen works in all three. Tap a step, then use the app as a cashier or driver would.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
+    let html = '<div class="sh-guide"><b>Start here</b><span>Direction D is the native Android proposal. A, B and C stay for comparison. Every screen works in all four. Tap a step, then use the app as a cashier or driver would.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
     let group = null;
     P.order.forEach(id => {
       const s = P.screens[id];
@@ -148,7 +151,7 @@
 
   function renderNotes(s) {
     const n = s.notes || {};
-    const DIRN = { a: 'Direction A · Navy chrome, light work area', b: 'Direction B · Sky counter with product pictures', c: 'Direction C · Clean white with gradient selection' };
+    const DIRN = { d: 'Direction D · Native Android, Material 3 Expressive', a: 'Direction A · Navy chrome, light work area', b: 'Direction B · Sky counter with product pictures', c: 'Direction C · Clean white with gradient selection' };
     let h = '<div class="tag" style="margin-bottom:10px">' + DIRN[P.ui.dir || 'a'] + '</div><h2>' + esc(s.title) + '</h2><div class="where">' + esc(s.group) + (s.state ? ' · ' + esc(s.state) : '') + '</div>';
     if (n.what) h += '<p>' + n.what + '</p>';
     if (n.roles) h += '<h4>Who sees it</h4><p>' + n.roles + '</p>';
@@ -162,7 +165,7 @@
 
   // ---------- controls ----------
   const CONTROLS = [
-    { key: 'dir', label: 'Direction', opts: [['a', 'A · Navy'], ['b', 'B · Sky'], ['c', 'C · Clean']] },
+    { key: 'dir', label: 'Direction', opts: [['d', 'D · Native'], ['a', 'A · Navy'], ['b', 'B · Sky'], ['c', 'C · Clean']] },
     { key: 'app', label: 'App', opts: [['pos', 'POS'], ['driver', 'Driver']] },
     { key: 'device', label: 'Device', opts: [['phone', 'Phone'], ['small', 'Small'], ['tabL', 'Tablet ⟷'], ['tabP', 'Tablet ↕']] },
     { key: 'theme', label: 'Theme', opts: [['light', 'Light'], ['dark', 'Dark']] },
@@ -218,6 +221,20 @@
     els.sheetNav = document.querySelector('.sh-sheet .sh-nav');
     els.sheetControls = document.querySelector('.sh-sheet .ctl');
 
+    document.addEventListener('pointerdown', e => {
+      if ((P.ui.dir || 'd') !== 'd') return;
+      const t = e.target.closest('.device .btn, .device .btn-commit, .device .li, .device .choice, .device .stype, .device .navbar button, .device .rcpt, .device .chip, .device .icon-btn, .device .stepper button, .device .m3-rail button');
+      if (!t) return;
+      const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1;
+      const size = Math.max(r.width, r.height) * 2 / k;
+      const sp = document.createElement('span');
+      sp.className = 'rpl';
+      sp.style.width = sp.style.height = size + 'px';
+      sp.style.left = ((e.clientX - r.left) / k - size / 2) + 'px';
+      sp.style.top = ((e.clientY - r.top) / k - size / 2) + 'px';
+      t.appendChild(sp);
+      setTimeout(() => sp.remove(), 500);
+    });
     document.addEventListener('click', onClick);
     document.addEventListener('click', onControl);
     document.querySelector('.sh-fab').addEventListener('click', () => els.sheet.classList.add('open'));
@@ -234,7 +251,7 @@
     const q = new URLSearchParams(location.search);
     if (window.innerWidth <= 760 && !q.get('device') && DEVICES[P.ui.device].w > 600) P.ui.device = 'phone';
     if (q.get('device') && DEVICES[q.get('device')]) P.ui.device = q.get('device');
-    if (['a', 'b', 'c'].includes(q.get('dir'))) P.ui.dir = q.get('dir');
+    if (['a', 'b', 'c', 'd'].includes(q.get('dir'))) P.ui.dir = q.get('dir');
     if (q.get('theme')) P.ui.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
     if (q.get('fs')) P.ui.fs = parseFloat(q.get('fs')) || 1;
     if (q.get('net')) P.ui.net = q.get('net') === 'off' ? 'off' : 'on';
