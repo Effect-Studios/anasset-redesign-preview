@@ -1,0 +1,83 @@
+/* Review shell around the device. Not part of the app design. */
+:root { color-scheme: light; --sh-bg: #E9ECF3; --sh-ink: #0F1430; --sh-muted: #555C74; --sh-line: #D3D8E4; --sh-card: #fff; --sh-acc: #1268EB; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--sh-bg); color: var(--sh-ink); font: 15px/1.45 'Urbanist', 'Roboto', sans-serif; overflow: hidden; }
+button { font: inherit; }
+
+.shell { display: grid; grid-template-columns: 300px minmax(0,1fr) 320px; grid-template-rows: auto minmax(0,1fr); height: 100vh; }
+.sh-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #020E38; color: #F4F5FA; flex-wrap: wrap; }
+.sh-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.sh-brand .chip { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.sh-brand .chip img { height: 20px; }
+.sh-brand small { display: block; font-weight: 500; font-size: 12.5px; color: #9AA5CF; }
+.sh-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; align-items: center; }
+.sh-group { display: inline-flex; background: rgba(255,255,255,.07); border: 1px solid #1B2A66; border-radius: 10px; padding: 3px; gap: 2px; }
+.sh-group button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #C5CDEA; font-weight: 650; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.sh-group button.on { background: #fff; color: #020E38; }
+.sh-group button:focus-visible, .sh-nav button:focus-visible { outline: 3px solid #00BAED; outline-offset: 1px; }
+.sh-label { font-size: 11.5px; color: #9AA5CF; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-right: 2px; }
+
+.sh-nav { overflow-y: auto; padding: 14px 12px 40px; border-right: 1px solid var(--sh-line); background: #F4F6FA; }
+.sh-nav h3 { font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--sh-muted); margin: 18px 8px 6px; }
+.sh-nav h3:first-child { margin-top: 4px; }
+.sh-nav button { display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--sh-ink); cursor: pointer; font-size: 14px; font-weight: 550; }
+.sh-nav button:hover { background: #E6EAF4; }
+.sh-nav button.on { background: #020E38; color: #fff; }
+.sh-nav button .st { margin-left: auto; font-size: 11px; font-weight: 700; color: #8A93AE; }
+.sh-nav button.on .st { color: #7FD9F5; }
+
+.sh-stage { position: relative; display: grid; place-items: center; overflow: hidden; padding: 18px; }
+.sh-frame { position: relative; transform-origin: top left; }
+.sh-scaler { position: relative; }
+.device { position: absolute; left: 0; top: 0; border-radius: 28px; overflow: hidden; background: #000; box-shadow: 0 0 0 10px #10131C, 0 0 0 11px #2A2F3E, 0 30px 70px rgba(10,16,40,.35); }
+.device.tablet { border-radius: 22px; }
+.sysbar { position: absolute; left: 0; right: 0; top: 0; height: 28px; z-index: 80; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font: 600 13px/1 'Roboto', 'Urbanist', sans-serif; color: #fff; background: var(--chrome, #020E38); pointer-events: none; }
+.sysbar .ic { display: flex; gap: 6px; align-items: center; }
+.sysbar .ms { font-size: 16px; }
+.gesture { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; z-index: 80; display: grid; place-items: center; background: var(--chrome, #020E38); pointer-events: none; }
+.gesture i { width: 108px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.7); }
+.device .app { top: 28px; bottom: 20px; }
+.device .back-hw { position: absolute; z-index: 85; left: 0; bottom: 0; width: 64px; height: 20px; background: transparent; border: 0; cursor: pointer; }
+
+.sh-notes { overflow-y: auto; padding: 18px 18px 40px; border-left: 1px solid var(--sh-line); background: #F4F6FA; }
+.sh-notes h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.2px; }
+.sh-notes .where { font-size: 13px; color: var(--sh-muted); margin-bottom: 14px; }
+.sh-notes h4 { font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--sh-muted); margin: 18px 0 6px; }
+.sh-notes p, .sh-notes li { font-size: 14.5px; margin: 0 0 6px; }
+.sh-notes ul { padding-left: 18px; margin: 0; }
+.sh-notes .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #E3E8F7; color: #0F2493; margin: 0 4px 4px 0; }
+.sh-notes .sample { margin-top: 22px; padding: 10px 12px; border-radius: 10px; background: #FFF4E6; color: #8A3D00; font-size: 13px; }
+.sh-notes .back-btn { margin-top: 10px; }
+
+.sh-fab { display: none; }
+.sh-sheet { display: none; }
+
+/* Narrow screens (David on a phone): the app fills the screen, controls go into a sheet. */
+@media (max-width: 1100px) { .shell { grid-template-columns: 260px minmax(0,1fr); } .sh-notes { display: none; } }
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .sh-top, .sh-nav, .sh-notes { display: none; }
+  .sh-stage { position: fixed; inset: 0; padding: 0; place-items: start; }
+  .device { border-radius: 0; box-shadow: none; }
+  .sh-fab { display: flex; position: fixed; right: 14px; bottom: 82px; z-index: 200; min-height: 44px; padding: 0 14px; align-items: center; gap: 6px; border-radius: 22px; border: 0; background: #FF7A00; color: #1A0A00; font-weight: 800; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); cursor: pointer; }
+  .sh-sheet.open { display: block; position: fixed; inset: 0; z-index: 300; background: rgba(1,6,24,.6); }
+  .sh-sheet .in { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: #F4F6FA; border-radius: 20px 20px 0 0; padding: 14px 14px 30px; }
+  .sh-sheet .sh-group { background: #020E38; }
+  .sh-sheet .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .sh-sheet .sh-nav { display: block; border: 0; padding: 0; background: transparent; }
+  .sh-sheet .close { float: right; min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #020E38; color: #fff; font-weight: 700; }
+}
+
+/* Bare capture mode (?chrome=0): the device alone at 1:1. */
+body.bare { overflow: hidden; background: #000; }
+body.bare .shell { display: block; }
+body.bare .sh-top, body.bare .sh-nav, body.bare .sh-notes, body.bare .sh-fab { display: none !important; }
+body.bare .sh-stage { position: fixed; inset: 0; padding: 0; place-items: start; }
+body.bare .device { border-radius: 0; box-shadow: none; }
+.sh-guide { background: #020E38; color: #F4F5FA; border-radius: 12px; padding: 12px; margin: 0 0 6px; display: flex; flex-direction: column; gap: 4px; }
+.sh-guide > b { font-size: 15px; }
+.sh-guide > span { font-size: 13px; color: #9AA5CF; margin-bottom: 6px; }
+.sh-nav .sh-guide button { color: #F4F5FA; min-height: 40px; }
+.sh-nav .sh-guide button:hover { background: rgba(255,255,255,.08); }
+.sh-guide i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: #00BAED; color: #01122F; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex: none; }

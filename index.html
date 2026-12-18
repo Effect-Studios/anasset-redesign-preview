@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anasset redesign preview</title>
+<meta name="claude:search" content="Clickable preview of a proposed redesign for the Anasset POS and Anasset Driver Android apps. Reviewers switch app, device size, theme, text size, network and role, then tap through sale, shift, report, trip and delivery journeys. Dark navy chrome with a light work area, sample data only.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400..500,0..1,0&display=block">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="shell">
+  <header class="sh-top">
+    <div class="sh-brand"><span class="chip"><img src="assets/flame.png" alt=""></span><span>Anasset redesign preview<small>POS and Driver · Android · sample data only</small></span></div>
+    <div class="sh-controls"></div>
+  </header>
+  <nav class="sh-nav" aria-label="Screens"></nav>
+  <main class="sh-stage">
+    <div class="sh-scaler">
+      <div class="sh-frame">
+        <div class="device">
+          <div class="sysbar"><span class="clock">10:42</span><span class="ic"><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_5_bar</span></span></div>
+          <div class="app"></div>
+          <div class="gesture"><i></i></div>
+          <button class="back-hw" aria-label="Android Back"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <aside class="sh-notes" aria-label="Review notes"></aside>
+</div>
+<button class="sh-fab" aria-label="Open review controls"><span class="ms">tune</span> Review</button>
+<div class="sh-sheet" role="dialog" aria-label="Review controls">
+  <div class="in">
+    <button class="close">Close</button>
+    <p style="margin:6px 0 12px;font-weight:700">Preview controls</p>
+    <div class="row ctl"></div>
+    <div class="sh-nav"></div>
+  </div>
+</div>
+<script src="js/shell.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pos.js"></script>
+<script src="js/driver.js"></script>
+<script src="js/system.js"></script>
+</body>
+</html>
