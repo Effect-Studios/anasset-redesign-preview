@@ -158,10 +158,17 @@
       (why ? '<p class="why">' + why + '</p>' : '') +
       (isNew ? '' : U.btn('Remove from sale', { kind: 'danger-text', block: true, act: 'posEditRemove', back: true })));
   }
-  const payChips = () => U.sec('Payment', U.chips(PAY.map(p => ({ label: p, on: S().pay === p, act: 'posPay', arg: p })), 'two', 'Payment method'));
+  // Payment: one row. Cash and Mobile Money first; Card, Bank transfer and Cheque sit under "Other".
+  // Wide tablet panes show all five in one row. No default, as in the app.
+  const PAY_TOP = ['Cash', 'Mobile Money'];
+  const payChips = all => { const p = S().pay;
+    if (all) return U.sec('Payment', U.chips(PAY.map(x => ({ label: x, on: p === x, act: 'posPay', arg: x })), 'pay all', 'Payment method'));
+    const other = !!p && !PAY_TOP.includes(p);
+    return U.sec('Payment', U.chips(PAY_TOP.map(x => ({ label: x, on: p === x, act: 'posPay', arg: x })).concat([{ label: (other ? p : 'Other') + ic('expand_more', 'sm'), on: other, go: 'pos-pay-other' }]), 'pay', 'Payment method')); };
+  const paySheet = () => U.sheet('Payment', U.rows(PAY.map(x => U.row({ label: x, act: 'posPay', arg: x, back: true, chev: false, right: S().pay === x ? ic('check') : '' })).join('')));
   function saleForm(c, manual) {
     return (manual ? U.notice('warn', 'error', 'Gas rate missing. Enter amounts.', U.btn('Reload', { kind: 'text', act: 'toastPos', arg: 'Gas rate updated.' })) : '') +
-      U.rows(customerRow(c)) + lineEditor(c, manual) + payChips();
+      U.rows(customerRow(c)) + lineEditor(c, manual) + payChips(c.wide);
   }
   function whyOff(c) {
     const s = S();
@@ -241,6 +248,8 @@
     notes: { what: 'All 9 real sizes fit in a 3 × 3 grid with no scrolling. Tap a size, enter the fill in a sheet, and it joins “In this sale”. Tap more sizes to add more lines. The total sits in the button.', changed: ['The size dropdown becomes a grid of tiles, sorted by kg, so each size always sits in the same place.', 'A tile shows how many of that size are in the sale.', 'Kg and amount are entered in a sheet, one size at a time.'], try: ['Tap 6 kg.', 'Tap “Full · 6 kg”, then Add to sale.', 'Tap a line in “In this sale” to change or remove it.'], keep: ['Sizes come from Remote Config `cylinder_capacities`: 3, 6, 12.5, 14.5, 25, 35, 45, 52 and 55 kg today.', 'Up to 10 lines in one sale.', 'Same-size lines can stay as separate lines.', 'Quantity filled allows at most 2 decimals.'],
       refs: [['Bolt Food', '3f83e968-5321-4054-beeb-b7e6f4a0d8aa', 'product tiles you tap to add; the tile shows the count'], ['7-Eleven', 'baeb8723-2192-48a4-99a5-e371dc1611ee', 'item grid with a basket button that carries the total']] }
   });
+  P.def('pos-pay-other', { app: 'pos', group: G.sell, title: 'Payment', state: 'other methods', render: T(c => { const prev = P.stack.length ? P.stack[P.stack.length - 1].id : 'pos-fill'; const under = P.screens[prev] && prev !== 'pos-pay-other' ? P.screens[prev].render(c).replace(/<div class="snack"[\s\S]*$/, '') : fillScreen(c); return under + paySheet(); }),
+    notes: { what: 'All five methods in a short list. Tap one to choose it and close the sheet.', refs: [['Setel', '8c761e63-b6cd-4221-a9c9-ce54ef536b6e', 'common choices first, then “Other”']] } });
   P.def('pos-fill-empty', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'empty', render: T(c => { const k = JSON.stringify(S()); S().lines = []; S().pay = null; const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'A new sale starts with the size grid. The button says what to do first.' } });
   P.def('pos-fill-add', {
     app: 'pos', group: G.sell, title: 'Fill sheet', state: 'add a size', render: T(c => fillScreen(c, fillSheet(c))),

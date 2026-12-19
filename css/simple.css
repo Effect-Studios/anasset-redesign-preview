@@ -433,3 +433,9 @@
 .r .ms svg.cyl { width: 20px; height: 30px; }
 .r .ms svg.cyl rect { fill: currentColor; }
 .r .ms svg.cyl rect.top { opacity: .7; }
+/* Payment in one row (19 Dec 2026). Source: Setel presets with "Other". */
+.chips.pay { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chips.pay.all { grid-template-columns: repeat(auto-fit, minmax(calc(120px * var(--fs)), 1fr)); }
+.chips.pay .chip { min-height: 52px; padding: 6px 8px; border-radius: 999px; }
+.chips.pay .chip.on { padding: 6px 8px; }
+.chips.pay .chip .ms.sm { font-size: 18px; margin-left: -4px; order: 2; }
