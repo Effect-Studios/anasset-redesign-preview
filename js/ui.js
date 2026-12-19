@@ -47,8 +47,8 @@
     dec: s => String(s).replace(/^((?:GHS )?[\d,]+)(\.\d\d)(.*)$/, '$1<span class="dec">$2</span>$3'),
     big: (n, cap, o) => '<div class="big' + (o && o.center ? ' center' : '') + '"><div class="n' + (o && o.tone ? ' ' + o.tone : '') + '">' + U.dec(n) + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
 
-    // POS app title: the flame and "ePOS" (the app's name on screen, 19 Dec 2026).
-    appTitle: () => '<span class="apptitle"><img src="assets/flame.png" alt="">ePOS</span>',
+    // POS app title: the flame and "POS" (the app's name on screen, 19 Dec 2026).
+    appTitle: () => '<span class="apptitle"><img src="assets/flame.png" alt="">POS</span>',
     // Navy hero for home screens. o: { off, pending, label, n, cap, actions: [{icon, label, go, act, arg, badge}] }
     hero: o => '<div class="hero"><div class="top">' + U.appTitle() + '<span class="grow"></span>' + (o.off ? U.net(o.pending) : '') + (o.right || '') + '</div>' +
       (o.label ? '<div class="k">' + o.label + '</div>' : '') + (o.n ? '<div class="n">' + U.dec(o.n) + '</div>' : '') + (o.cap ? '<div class="c">' + o.cap + '</div>' : '') +

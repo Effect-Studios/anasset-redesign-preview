@@ -450,7 +450,7 @@
 .basket-row .l .stepper { margin-top: 8px; }
 .basket-row .v { padding-top: 2px; }
 
-/* App title: "ePOS" with the flame. White disc behind the flame on navy. */
+/* App title: "POS" with the flame. White disc behind the flame on navy. */
 .apptitle { display: inline-flex; align-items: center; gap: 8px; font: 700 calc(22px * var(--fs))/1 var(--title); letter-spacing: -.3px; color: inherit; }
 .apptitle img { width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: #fff; box-sizing: border-box; object-fit: contain; }
 .bar .apptitle { margin-left: 12px; color: var(--primary); }

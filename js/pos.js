@@ -574,7 +574,7 @@
 
   // ---------- SIGN IN & ACCESS ----------
   // ---------- SIGN IN (texts and rules from PosAuthViewModel, PosAuthRepository and the auth screens, 19 Dec 2026) ----------
-  const mark = '<div class="mark"><img class="flame" src="assets/flame.png" alt=""><span class="ttl">ePOS</span></div>';
+  const mark = '<div class="mark"><img class="flame" src="assets/flame.png" alt=""><span class="ttl">POS</span></div>';
   const auth = (c, inner, back) => (back ? U.bar({ back: true }) : '') + '<div class="scroll" style="display:flex;flex-direction:column"><div class="auth"' + (back ? ' style="padding-top:8px"' : '') + '>' + (back ? '' : mark) + inner + '</div></div>';
   const eye = '<button class="ib" style="width:40px;height:40px;margin-right:-8px" aria-label="Show password">' + ic('visibility') + '</button>';
   // err: [kind, icon, text, locked, cleared]
@@ -596,10 +596,10 @@
     checks([['At least 8 characters', true], ['Passwords match', true]]) +
     U.btn(first ? 'Set password' : 'Reset password', { go: first ? 'pos-access-loading' : 'pos-reset-done', replace: true });
   const CODE_REFS = [['Coinbase', '7e592019-490a-4a38-8b80-a470e473b84f', 'six boxes, “Resend code in 30”, and a way back under them'], ['OpenPhone', 'f6f93764-9f91-4177-ba8b-d5c78a4b9001', 'one line under the title says where the code went']];
-  P.def('pos-splash', { app: 'pos', group: G.auth, title: 'Opening the app', render: c => '<div class="splash"><span class="disc"><img src="assets/flame.png" alt=""></span><span class="ttl">ePOS</span></div>',
-    notes: { what: 'Navy screen with the flame and “ePOS”, as today (the app shows the flame and “POS” on navy).', keep: ['Goes to Home when a saved sign-in exists, otherwise to Sign in.'] } });
+  P.def('pos-splash', { app: 'pos', group: G.auth, title: 'Opening the app', render: c => '<div class="splash"><span class="disc"><img src="assets/flame.png" alt=""></span><span class="ttl">POS</span></div>',
+    notes: { what: 'Navy screen with the flame and “POS”, as today.', keep: ['Goes to Home when a saved sign-in exists, otherwise to Sign in.'] } });
   P.def('pos-login', { app: 'pos', group: G.auth, title: 'Sign in', render: T(c => auth(c, loginInner())),
-    notes: { what: 'Navy header with ePOS, then two fields and one button.', changed: ['“LOGIN” becomes “Sign in”, the usual Android word.', 'The app name shows as ePOS.'], keep: ['One field takes a staff ID, email or phone. The server decides which it is.', 'Sign in stays off until both fields are filled.', 'The password is never checked on the phone, only on the server.'], try: ['Tap Sign in.', 'Tap Forgot password?'] } });
+    notes: { what: 'Navy header with POS, then two fields and one button.', changed: ['“LOGIN” becomes “Sign in”, the usual Android word.', 'The app name shows as POS.'], keep: ['One field takes a staff ID, email or phone. The server decides which it is.', 'Sign in stays off until both fields are filled.', 'The password is never checked on the phone, only on the server.'], try: ['Tap Sign in.', 'Tap Forgot password?'] } });
   P.def('pos-login-error', { app: 'pos', group: G.auth, title: 'Sign in', state: 'wrong details', render: T(c => auth(c, loginInner(['err', 'error', 'Check your staff ID, email or phone number and password.']))) });
   P.def('pos-login-replaced', { app: 'pos', group: G.auth, title: 'Sign in', state: 'staff ID changed', render: T(c => auth(c, loginInner(['warn', 'badge', 'Your staff ID has changed. Ask your supervisor for your current ID, or use your email or phone.', false, true]))), notes: { keep: ['The fields are cleared, as today.'] } });
   P.def('pos-login-noaccess', { app: 'pos', group: G.auth, title: 'Sign in', state: 'no POS access', render: T(c => auth(c, loginInner(['err', 'block', 'This account does not have POS access. Ask your supervisor for help.']))) });
