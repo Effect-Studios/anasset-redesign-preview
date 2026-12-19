@@ -283,3 +283,119 @@
   .scroll > .head, .scroll > .filters { max-width: 600px; margin-left: auto; margin-right: auto; width: 100%; box-sizing: border-box; }
   .pane .scroll > .head, .pane .scroll > .filters { max-width: none; }
 }
+
+/* =====================================================================
+   Brand layer (19 Dec 2026, round 2). Rules B1–B9 in the calibration doc.
+   Grey page, white cards, navy hero, sky round actions, heavy numbers.
+   ===================================================================== */
+.device {
+  --bg2: #F1F2F6;
+  --card: #FFFFFF;
+  --navy: #0F2493;
+  --deep: #020E38;
+  --sky: #00BAED;
+  --orange: #FF7A00;
+  --hero: linear-gradient(165deg, #1630B5 0%, #0F2493 38%, #020E38 100%);
+}
+.device[data-theme='dark'] { --bg2: #0B0D12; --card: #171A21; --line: #242833; }
+.app { background: var(--bg2); }
+.bar, .foot, .tabs, .device .sysbar, .device .gesture { background: var(--bg2); }
+.foot { border-top: 0; }
+
+/* B3: each group of rows is one white card */
+.rows { background: var(--card); border-radius: 20px; padding: 0 16px; }
+.rows .r { border-bottom-color: var(--line); }
+.dialog { background: var(--card); }
+.dialog .rows { background: transparent; padding: 0; border-radius: 0; }
+.sheet { background: var(--bg2); }
+.sheet .grab { background: var(--muted); opacity: .4; }
+.rows .r > .ms:first-child { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--primary); display: grid; place-items: center; font-size: 22px; }
+.r .cnt { background: var(--orange); color: #1A0A00; }
+.r .cnt.err { background: var(--err); color: #fff; }
+.avatar { background: var(--primary); color: #fff; }
+.pane .r.sel { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+
+/* B5: section titles are dark and larger */
+.sec > h2 { font: 700 calc(18px * var(--fs))/1.3 var(--title); color: var(--ink); margin: 0 0 10px 4px; display: flex; align-items: center; justify-content: space-between; }
+.sec > h2 .btn.text { min-height: 36px; font: 600 calc(14px * var(--fs)) var(--text); }
+
+/* B4: heavy numbers, smaller pesewas */
+.big .n, .result .n { font-weight: 700; letter-spacing: -1px; }
+.dec { font-size: .62em; letter-spacing: 0; }
+.head h1, .auth h1, .result h1 { font-weight: 700; }
+
+/* B6: choices on grey: white chips, selected chip is filled navy */
+.chip { background: var(--card); border-color: transparent; }
+.chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.fc { background: var(--card); border-color: transparent; }
+.fc.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.field .box { background: var(--card); }
+.stepper button { background: var(--card); border-color: transparent; }
+.navbar, .rail { background: var(--card); }
+.navbar button.on .pip, .rail button.on .pip { background: var(--primary); color: #fff; }
+.navbar .dot, .rail .dot { background: var(--orange); color: #1A0A00; }
+.notice { background: var(--card); }
+.notice.warn { box-shadow: inset 4px 0 0 var(--orange); }
+.notice.err { box-shadow: inset 4px 0 0 var(--err); }
+
+/* B1 + B2: navy hero with the day's number and round actions */
+.hero { position: relative; overflow: hidden; background: var(--hero); color: #fff; padding: 0 16px 48px; }
+.hero::after { content: ''; position: absolute; right: -56px; top: 8px; width: 240px; height: 300px; background: url(../assets/flame.png) no-repeat center / contain; opacity: .09; pointer-events: none; }
+.hero .top { display: flex; align-items: center; gap: 8px; height: 56px; position: relative; z-index: 1; }
+.hero .top img { height: 22px; }
+.hero .k { position: relative; z-index: 1; margin-top: 12px; color: rgba(255, 255, 255, .74); font-size: calc(15px * var(--fs)); font-weight: 500; }
+.hero .n { position: relative; z-index: 1; margin-top: 4px; font: 700 calc(44px * var(--fs))/1.05 var(--title); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.hero .c { position: relative; z-index: 1; margin-top: 8px; color: rgba(255, 255, 255, .74); font-size: calc(15px * var(--fs)); }
+.acts { position: relative; z-index: 1; display: flex; gap: 4px; margin-top: 28px; }
+.acts button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font-size: calc(13px * var(--fs)); font-weight: 600; cursor: pointer; text-align: center; line-height: 1.2; }
+.acts .o { width: 56px; height: 56px; border-radius: 50%; background: var(--sky); color: var(--deep); display: grid; place-items: center; position: relative; }
+.acts .o .ms { font-size: 26px; }
+.acts .badge { position: absolute; top: -4px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--orange); color: #1A0A00; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--deep); }
+.page.lift { margin-top: -24px; position: relative; z-index: 1; }
+.device:has(.app .hero) .sysbar { background: #1630B5; color: #fff; }
+.hero .net { background: rgba(255, 255, 255, .14); color: #FFD3A8; }
+@container (min-width: 600px) {
+  .hero > * { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .hero .top { width: 100%; }
+}
+
+/* Smaller navy summary card inside a page (Monzo balance card) */
+.hcard { position: relative; overflow: hidden; background: var(--hero); color: #fff; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+.hcard::after { content: ''; position: absolute; right: -30px; top: -10px; width: 140px; height: 170px; background: url(../assets/flame.png) no-repeat center / contain; opacity: .10; }
+.hcard .k { color: rgba(255, 255, 255, .74); font-size: calc(14px * var(--fs)); }
+.hcard .n { font: 700 calc(36px * var(--fs))/1.1 var(--title); letter-spacing: -1px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.hcard .c { color: rgba(255, 255, 255, .74); font-size: calc(14px * var(--fs)); margin-top: 6px; }
+
+/* B7: success is a full navy screen */
+.app:has(.result.brand) { background: var(--hero); }
+.app:has(.result.brand) .foot { background: transparent; }
+.result.brand { color: #fff; }
+.result.brand .ico { background: var(--sky); color: var(--deep); }
+.result.brand p { color: rgba(255, 255, 255, .78); }
+.result.brand h1 { color: #fff; }
+.app:has(.result.brand) .btn.primary { background: #fff; color: var(--navy); }
+.app:has(.result.brand) .btn.text { color: #fff; }
+.device:has(.result.brand) .sysbar { background: #1630B5; color: #fff; }
+.device:has(.result.brand) .gesture { background: #020E38; }
+.device:has(.result.brand) .gesture i { background: #fff; }
+/* Hero ends in a rounded edge; content starts below it. Sections space their parts evenly. */
+.hero { border-radius: 0 0 28px 28px; padding-bottom: 28px; }
+.page.lift { margin-top: 0; padding-top: 20px; }
+.sec { display: flex; flex-direction: column; gap: 12px; }
+.sec > h2 { margin: 0 0 -2px 4px; }
+.sec > .chips + .rows, .sec > .rows + .fields, .sec > .fields + .rows { margin-top: 0; }
+.page > .rows + .sec, .page > .notice + .sec { margin-top: 20px; }
+.page > .chips + div, .page > .rows + div { margin-top: 0; }
+.notice.warn, .notice.err { background: var(--card); }
+/* Landscape tablet: sizes and payments sit in one or two rows. */
+@container (min-width: 840px) { .pane .chips.two { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+.pane .hcard { margin-top: 4px; }
+/* Sign-in: navy brand header (rule B1). Works for both apps' .auth > .mark. */
+.auth { padding-top: 0; }
+.auth > .mark { margin: 0 -24px; padding: 40px 24px 32px; background: var(--hero); border-radius: 0 0 28px 28px; position: relative; overflow: hidden; gap: 12px; }
+.auth > .mark::after { content: ''; position: absolute; right: -40px; top: -10px; width: 170px; height: 210px; background: url(../assets/flame.png) no-repeat center / contain; opacity: .10; }
+.auth > .mark img.flame { height: 36px; padding: 10px; background: #fff; border-radius: 50%; box-sizing: content-box; }
+.auth > .mark img.wm { height: 24px; filter: brightness(0) invert(1); }
+.auth > .mark .muted { color: rgba(255, 255, 255, .75) !important; }
+.device.phone:has(.auth > .mark) .sysbar { background: #1630B5; color: #fff; }
+@container (min-width: 600px) { .auth > .mark { margin: 0; border-radius: 20px; } }

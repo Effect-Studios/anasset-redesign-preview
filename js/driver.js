@@ -140,7 +140,17 @@
   // ---------- sheet pieces ----------
   const head = (title, line, o) => '<div class="drv-head"><div class="grow"><h1>' + title + '</h1>' + (line ? '<p' + (o && o.err ? ' class="err"' : '') + '>' + line + '</p>' : '') + '</div>' +
     (o && o.call ? '<button class="drv-call" data-act="toast" data-arg="Calls the customer." aria-label="Call customer">' + ic('call') + '</button>' : '') + '</div>';
-  const prog = (done, total) => '<div class="drv-prog" role="progressbar" aria-label="Stops done" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="' + total + '"><i style="width:' + Math.round(100 * done / total) + '%"></i></div>';
+  // Trip tracker: station, 4 stops, parking. Done = green check, now = navy, next = grey.
+  const prog = (done, total, at) => {
+    const cur = at === 'station' ? 0 : at === 'end' ? 99 : done >= total ? total + 1 : done + 1;
+    const nodes = ['warehouse'].concat(Array.from({ length: total }, (_, i) => String(i + 1))).concat(['local_parking']);
+    const label = cur === 0 ? 'At the loading station' : cur > total ? 'All stops done' : 'Stop ' + cur + ' of ' + total;
+    return '<div class="drv-track" role="img" aria-label="' + label + '">' + nodes.map((n, i) => {
+      const st = i < cur ? 'done' : i === cur ? 'now' : 'next';
+      const inner = st === 'done' ? ic('check') : /^\d+$/.test(n) ? n : ic(n);
+      return (i ? '<i class="ln' + (i <= cur ? ' done' : '') + '"></i>' : '') + '<span class="nd ' + st + '">' + inner + '</span>';
+    }).join('') + '</div>';
+  };
   const why = t => '<div class="why">' + t + '</div>';
   const skeleton = () => '<div class="rows">' + [60, 48, 54].map(w => '<div class="r"><span class="skel" style="width:24px;height:24px;border-radius:12px;flex:none"></span><span class="l"><span class="skel" style="display:block;height:14px;width:' + w + '%"></span><span class="skel" style="display:block;height:12px;width:' + (w - 20) + '%;margin-top:8px"></span></span></div>').join('') + '</div>';
 
@@ -173,17 +183,17 @@
         btn = U.btn('Begin trip', { icon: 'play_arrow', go: 'drv-begin' }) + U.btn('Cancel trip', { kind: 'danger-text', go: 'drv-cancel' });
         break;
       case 'transit':
-        h = head('Drive to the station', TRIP.station.name) + prog(0, 4);
+        h = head('Drive to the station', TRIP.station.name) + prog(0, 4, 'station');
         rows = load + details;
         btn = U.btn('Arrived at station', go('drv-home-station')) + addStop;
         break;
       case 'station':
-        h = head('At the loading station', TRIP.station.addr) + prog(0, 4);
+        h = head('At the loading station', TRIP.station.addr) + prog(0, 4, 'station');
         rows = load + details;
         btn = U.btn('Begin loading', go('drv-home-loading'));
         break;
       case 'loading':
-        h = head('Loading the truck', '44 cylinders') + prog(0, 4);
+        h = head('Loading the truck', '44 cylinders') + prog(0, 4, 'station');
         rows = load + details;
         btn = U.btn('Loading done', go('drv-home-proceed'));
         break;
@@ -231,7 +241,7 @@
           : U.btn('Confirm drop-off', { icon: 'local_parking', go: 'drv-dropoff' }) + addStop;
         break;
       case 'complete':
-        h = head('Trip complete', 'Truck parked at Yard B') + prog(4, 4);
+        h = head('Trip complete', 'Truck parked at Yard B') + prog(4, 4, 'end');
         rows = U.kv('Delivered', '62') + U.kv('Empties collected', '19') + U.kv('Next trip', 'None');
         btn = U.btn('Trip history', { kind: 'outline', icon: 'history', go: 'drv-history' });
         break;

@@ -134,18 +134,29 @@
     const why = whyOff(c);
     const types = U.filters(['cyl', 'veh', 'bulk', 'pick', 'acc'].map(k => ({ label: TYPES[k].name, on: s.type === k, act: (k === 'pick' || k === 'acc') ? null : 'posType', arg: k, go: k === 'pick' ? 'pos-pickups' : k === 'acc' ? 'pos-acc' : null })));
     const left = '<div class="pane">' + U.bar({ title: 'New sale', off: c.off, pending: pending(c) }) + types + U.body((c.off ? U.notice('warn', 'cloud_off', '2 sales waiting to send.', U.btn('Retry', { kind: 'text', act: 'toastPos', arg: 'Still offline. Sales stay saved.' })) : '') + saleForm(c, manual)) + '</div>';
-    const right = '<div class="pane side">' + U.bar({ title: 'Total' }) + U.body(U.big(M(total()), s.pay || 'Choose payment') + (c.off && vouch() ? U.notice('err', 'cloud_off', 'Vouchers need internet.', U.btn('Remove', { kind: 'text', act: 'posVoucher', arg: 'none' })) : '') + summaryRows(c, true)) +
+    const right = '<div class="pane side">' + U.bar({ title: 'Total' }) + U.body(U.hcard('Total to pay', M(total()), s.pay || 'Choose payment') + (c.off && vouch() ? U.notice('err', 'cloud_off', 'Vouchers need internet.', U.btn('Remove', { kind: 'text', act: 'posVoucher', arg: 'none' })) : '') + summaryRows(c, true)) +
       U.foot(U.btn('Confirm sale', { go: why ? null : 'pos-processing', disabled: !!why }), why) + '</div>';
     return U.tabRoot(c, navItems(c), 'pos-home', '<div class="panes">' + left + right + '</div>') + (overlay || '');
   }
 
+  // Hero screens: navy block with the day's number and round actions, then cards.
+  const heroRoot = (c, on, hero, inner) => U.tabRoot(c, navItems(c), on, U.bodyRaw(hero + '<div class="page lift">' + inner + '</div>'));
+  const RECENT = [['2 × 14.5 kg', '10:42', 560.80], ['Fill vehicle · 12.4 kg', '10:38', 248], ['Accessories', '10:12', 95]];
   function phoneHome(c) {
+    const acts = [
+      { icon: 'propane_tank', label: 'Cylinder', act: 'posType', arg: 'cyl', go: 'pos-fill' },
+      { icon: 'local_gas_station', label: 'Vehicle', act: 'posType', arg: 'veh', go: 'pos-fill' },
+      { icon: 'inventory_2', label: 'Bulk', act: 'posType', arg: 'bulk', go: 'pos-fill' },
+      { icon: 'shopping_bag', label: 'Pick-ups', go: 'pos-pickups', badge: 3 },
+      { icon: 'build', label: 'Accessories', go: 'pos-acc' }
+    ];
+    const hero = U.hero({ off: c.off, pending: pending(c), label: 'Sold today', n: M(4210.80), cap: '14 sales · ' + STATION, actions: acts });
     let inner = '';
     if (c.role === 'supervisor') inner += U.notice('err', 'assignment_return', '16 Dec report returned.', U.btn('Open', { kind: 'text', go: 'pos-report-rejected' }));
     if (c.off) inner += U.notice('warn', 'cloud_off', '2 sales waiting to send.', U.btn('Retry', { kind: 'text', act: 'toastPos', arg: 'Still offline. Sales stay saved.' }));
-    inner += U.rows(['cyl', 'veh', 'bulk', 'pick', 'acc'].map(k => U.row({ icon: TYPES[k].icon, label: TYPES[k].name, cnt: k === 'pick' ? 3 : null, act: (k === 'pick' || k === 'acc') ? null : 'posType', arg: k, go: k === 'pick' ? 'pos-pickups' : k === 'acc' ? 'pos-acc' : 'pos-fill' })).join(''));
+    inner += U.sec('Recent sales', U.rows(RECENT.map((r, i) => U.row({ label: r[0], sub: r[1], value: M(r[2]), vsub: c.off && i < 2 ? 'Waiting' : '', vtone: 'warn', go: 'pos-sale-sheet', chev: false })).join('')), U.btn('See all', { kind: 'text', go: 'pos-history', replace: true }));
     inner += U.sec('Shift', U.rows(U.row({ icon: 'schedule', label: 'Morning shift', value: 'Since 06:02', tone: 'muted', go: 'pos-shift' })));
-    return root(c, 'pos-home', 'Sell', STATION, inner);
+    return heroRoot(c, 'pos-home', hero, inner);
   }
 
   const G = { auth: 'Sign in and access', sell: 'Sell gas', out: 'Sale result and receipt', acc: 'Accessories and pick-ups', saved: 'Offline and saved sales', hist: 'Sales history', shift: 'Shift readings', rep: 'Supervisor reports', acct: 'Account' };
@@ -157,9 +168,9 @@
       return c.wide ? tabletSell(c) : phoneHome(c);
     }),
     notes: {
-      what: 'Phone: pick what to sell. Tablet: the sale form and the total side by side.',
+      what: 'Phone: today’s sales in a navy hero, five round buttons to start a sale, then recent sales. Tablet: the sale form and the total side by side.',
       roles: 'Attendant, cashier and supervisor. The supervisor assistant goes to Reports.',
-      changed: ['Five plain rows instead of tiles and subtitles.', 'Status shows only when something is wrong.', 'Shift is one row.'],
+      changed: ['Round sale buttons in the hero.', 'Status shows only when something is wrong.', 'Shift is one row.'],
       try: ['Tap Fill cylinder.', 'Switch Network to Offline.', 'Switch POS role to Supervisor.'],
       keep: ['Payment method is required. There is no default.', 'Price = quantity × rate × count, rounded to 2 decimals.', 'The server confirms a sale before any receipt shows.']
     }
@@ -246,7 +257,7 @@
       const off = c.off ? U.notice('warn', 'cloud_off', 'Offline. Last stock count.') : '';
       if (c.wide) {
         const left = '<div class="pane">' + U.bar({ back: true, title: 'Accessories', off: c.off, right: U.barIcon('search', 'Search', {}) }) + U.body(off + accRows(), { top: true }) + '</div>';
-        const right = '<div class="pane side">' + U.bar({ title: 'Basket' }) + U.body(U.big(M(155), '3 items') + basketRows() + payChips()) + U.foot(U.btn('Confirm sale', { act: 'posAcc', go: S().pay ? 'pos-processing' : null, disabled: !S().pay }), S().pay ? '' : 'Choose a payment method') + '</div>';
+        const right = '<div class="pane side">' + U.bar({ title: 'Basket' }) + U.body(U.hcard('Basket', M(155), '3 items') + basketRows() + payChips()) + U.foot(U.btn('Confirm sale', { act: 'posAcc', go: S().pay ? 'pos-processing' : null, disabled: !S().pay }), S().pay ? '' : 'Choose a payment method') + '</div>';
         return '<div class="panes">' + left + right + '</div>';
       }
       return sub(c, 'Accessories', off + accRows(), U.foot(U.btn('View basket', { amt: M(155), go: 'pos-basket' })), U.barIcon('search', 'Search', {}));
@@ -288,7 +299,7 @@
 
   // ---------- SALES HISTORY ----------
   const HIST = [['10:42', '2 × 14.5 kg', 560.80], ['10:12', 'Accessories', 95], ['09:54', '12.5 kg', 250]];
-  const histList = (sel) => U.big(M(905.80), '3 sales · 43.5 kg') + U.rows(HIST.map((r, i) => U.row({ label: r[1], sub: r[0], value: M(r[2]), go: 'pos-sale-sheet', cls: sel && i === 0 ? 'sel' : '' })).join(''));
+  const histList = (sel) => U.hcard('Today', M(905.80), '3 sales · 43.5 kg') + U.rows(HIST.map((r, i) => U.row({ label: r[1], sub: r[0], value: M(r[2]), go: 'pos-sale-sheet', cls: sel && i === 0 ? 'sel' : '' })).join(''));
   const dayFilters = () => U.filters([{ label: 'Today', on: true }, { label: 'Yesterday' }, { label: 'This week' }]);
   function saleDetail(c, adjust) {
     return U.big(M(560.80), 'Today, 10:42 · Cash') + U.rows(U.kv('2 × 14.5 kg', M(580)) + U.kv('Voucher', '−' + M(19.20), { tone: 'ok' }) + U.kv('Customer', CUST.name) + U.kv('Sale ID', '#EKCCJ-1527')) +
@@ -345,11 +356,15 @@
 
   // ---------- SUPERVISOR REPORTS ----------
   P.def('pos-sup-home', {
-    app: 'pos', group: G.rep, title: 'Reports hub', roleHome: true, render: T(c => root(c, 'pos-sup-home', 'Reports', STATION,
-      U.notice('err', 'assignment_return', '16 Dec report returned.', U.btn('Open', { kind: 'text', go: 'pos-report-rejected' })) +
-      U.big(M(8420.50), 'Sold today · 421 kg') +
-      U.rows(U.row({ icon: 'summarize', label: 'Daily reports', cnt: 1, cntTone: 'err', go: 'pos-reports' }) + U.row({ icon: 'fact_check', label: 'Shift reviews', cnt: 2, go: 'pos-reviews' }) + U.row({ icon: 'local_shipping', label: 'Top-ups', cnt: 1, go: 'pos-topups' }) + U.row({ icon: 'speed', label: 'Daily readings', go: 'pos-readings' })))),
-    notes: { what: 'Today’s sales, then four rows. Counts show what needs you.', roles: 'Supervisor and supervisor assistant. Head office approves reports outside the app.', try: ['Switch POS role to Cashier: Reports disappears.', 'Tap Daily reports.'] }
+    app: 'pos', group: G.rep, title: 'Reports hub', roleHome: true, render: T(c => heroRoot(c, 'pos-sup-home',
+      U.hero({ off: c.off, pending: pending(c), label: 'Sold today', n: M(8420.50), cap: '421 kg · ' + STATION, actions: [
+        { icon: 'summarize', label: 'Reports', go: 'pos-reports', badge: 1 }, { icon: 'fact_check', label: 'Reviews', go: 'pos-reviews', badge: 2 },
+        { icon: 'local_shipping', label: 'Top-ups', go: 'pos-topups', badge: 1 }, { icon: 'speed', label: 'Readings', go: 'pos-readings' }] }),
+      U.sec('Needs you', U.rows(
+        U.row({ icon: 'assignment_return', label: '16 Dec report', value: 'Returned', tone: 'err', go: 'pos-report-rejected' }) +
+        U.row({ icon: 'fact_check', label: 'Kofi Boateng’s shift', value: 'Review', tone: 'warn', go: 'pos-review-detail' }) +
+        U.row({ icon: 'local_shipping', label: 'Top-up 5,000 kg', value: 'Confirm', tone: 'warn', go: 'pos-topups' }))))),
+    notes: { what: 'Today’s sales in the navy hero, four round actions, then the three things waiting for you.', roles: 'Supervisor and supervisor assistant. Head office approves reports outside the app.', try: ['Switch POS role to Cashier: Reports disappears.', 'Tap Reports.'] }
   });
   const REPORTS = [['18 Dec', 'Draft', 'muted', 8420.50, 'pos-report'], ['17 Dec', 'In review', 'warn', 9870.25, 'pos-report-sent'], ['16 Dec', 'Returned', 'err', 11240, 'pos-report-rejected'], ['15 Dec', 'Approved', 'ok', 10115, 'pos-report-approved']];
   P.def('pos-reports', {

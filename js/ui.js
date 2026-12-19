@@ -43,9 +43,17 @@
     bodyRaw: html => '<div class="scroll">' + html + '</div>',
 
     // The one big number. tone: ok | warn | err
-    big: (n, cap, o) => '<div class="big' + (o && o.center ? ' center' : '') + '"><div class="n' + (o && o.tone ? ' ' + o.tone : '') + '">' + n + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
+    // Smaller pesewas: "GHS 560.80" -> "GHS 560<span class=dec>.80</span>"
+    dec: s => String(s).replace(/^((?:GHS )?[\d,]+)(\.\d\d)(.*)$/, '$1<span class="dec">$2</span>$3'),
+    big: (n, cap, o) => '<div class="big' + (o && o.center ? ' center' : '') + '"><div class="n' + (o && o.tone ? ' ' + o.tone : '') + '">' + U.dec(n) + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
 
-    sec: (title, html) => '<section class="sec">' + (title ? '<h2>' + title + '</h2>' : '') + html + '</section>',
+    // Navy hero for home screens. o: { off, pending, label, n, cap, actions: [{icon, label, go, act, arg, badge}] }
+    hero: o => '<div class="hero"><div class="top"><img src="assets/wordmark-white.png" alt="anasset"><span class="grow"></span>' + (o.off ? U.net(o.pending) : '') + (o.right || '') + '</div>' +
+      (o.label ? '<div class="k">' + o.label + '</div>' : '') + (o.n ? '<div class="n">' + U.dec(o.n) + '</div>' : '') + (o.cap ? '<div class="c">' + o.cap + '</div>' : '') +
+      (o.actions ? '<div class="acts">' + o.actions.map(a => '<button' + nav(a) + '><span class="o">' + ic(a.icon) + (a.badge ? '<span class="badge">' + a.badge + '</span>' : '') + '</span>' + a.label + '</button>').join('') + '</div>' : '') + '</div>',
+    hcard: (label, n, cap) => '<div class="hcard"><div class="k">' + label + '</div><div class="n">' + U.dec(n) + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
+
+    sec: (title, html, act) => '<section class="sec">' + (title ? '<h2><span>' + title + '</span>' + (act || '') + '</h2>' : '') + html + '</section>',
     rows: html => '<div class="rows">' + html + '</div>',
 
     // Row. o: { icon, label, sub, value, vsub, tone, nav, chev, avatar, cnt, cls, right }
@@ -98,7 +106,7 @@
     notice: (kind, icon, text, act) => '<div class="notice ' + kind + '" role="status">' + ic(icon) + '<span class="grow">' + text + '</span>' + (act || '') + '</div>',
 
     // Full-screen result. o: { icon, tone, title, n, line, actions }
-    result: o => '<div class="result"><div class="ico ' + (o.tone || '') + '">' + ic(o.icon, 'fill') + '</div>' + (o.n ? '<div class="n">' + o.n + '</div>' : '') + '<h1>' + o.title + '</h1>' + (o.line ? '<p>' + o.line + '</p>' : '') + '</div>' + (o.actions ? U.foot(o.actions, '', { clean: true }) : ''),
+    result: o => '<div class="result' + (o.tone === 'ok' ? ' brand' : '') + '"><div class="ico ' + (o.tone || '') + '">' + ic(o.icon, 'fill') + '</div>' + (o.n ? '<div class="n">' + U.dec(o.n) + '</div>' : '') + '<h1>' + o.title + '</h1>' + (o.line ? '<p>' + o.line + '</p>' : '') + '</div>' + (o.actions ? U.foot(o.actions, '', { clean: true }) : ''),
     empty: (icon, title, line, act) => '<div class="result"><div class="ico">' + ic(icon) + '</div><h1 style="font-size:calc(22px * var(--fs))">' + title + '</h1>' + (line ? '<p>' + line + '</p>' : '') + (act ? '<div style="margin-top:16px">' + act + '</div>' : '') + '</div>',
     loading: (title) => '<div class="result"><span class="spinner lg"></span><p style="margin-top:16px;color:var(--ink);font-weight:500">' + title + '</p></div>',
 

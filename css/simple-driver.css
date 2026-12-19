@@ -125,3 +125,16 @@
 .device[data-theme='dark'] .drv-m-label { fill: #A0A4AE; stroke: #1A1D23; }
 .device[data-theme='dark'] .drv-sheet { box-shadow: 0 -1px 10px rgba(0, 0, 0, .5); }
 .device[data-theme='dark'] .drv-fab { background: #262A33; }
+
+/* Brand layer: grey sheet with white cards, icon trip tracker (rule B8). */
+.drv-sheet, .drv-pane { background: var(--bg2); }
+.drv-head h1 { font-weight: 700; }
+.drv-call { background: var(--primary); color: #fff; }
+.drv-track { display: flex; align-items: center; margin: 16px 0 8px; }
+.drv-track .nd { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 calc(13px * var(--fs))/1 var(--title); background: var(--card); color: var(--muted); border: 2px solid var(--line); }
+.drv-track .nd .ms { font-size: 18px; }
+.drv-track .nd.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.drv-track .nd.now { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgba(0, 186, 237, .35); }
+.drv-track .ln { flex: 1; min-width: 6px; height: 3px; border-radius: 2px; background: var(--line); margin: 0 3px; }
+.drv-track .ln.done { background: var(--ok); }
+.drv-steps i.on { background: var(--sky); }
