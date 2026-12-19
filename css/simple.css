@@ -449,3 +449,30 @@
 .basket-row .l b { white-space: normal; }
 .basket-row .l .stepper { margin-top: 8px; }
 .basket-row .v { padding-top: 2px; }
+
+/* App title: "ePOS" with the flame. White disc behind the flame on navy. */
+.apptitle { display: inline-flex; align-items: center; gap: 8px; font: 700 calc(22px * var(--fs))/1 var(--title); letter-spacing: -.3px; color: inherit; }
+.apptitle img { width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: #fff; box-sizing: border-box; object-fit: contain; }
+.bar .apptitle { margin-left: 12px; color: var(--primary); }
+.bar .apptitle img { padding: 0; background: none; width: 26px; height: 26px; }
+.device[data-theme='dark'] .bar .apptitle { color: #fff; }
+.auth > .mark .ttl { font: 700 calc(34px * var(--fs))/1 var(--title); letter-spacing: -.5px; color: #fff; }
+.splash-ttl { margin-top: 12px; font: 700 calc(30px * var(--fs))/1 var(--title); letter-spacing: -.5px; color: var(--primary); }
+.device[data-theme='dark'] .splash-ttl { color: #fff; }
+.hero .top .apptitle img { flex: none; width: 34px; height: 34px; padding: 6px; }
+
+/* Sign in: splash, code boxes in error, links under the button, password rules */
+.splash { position: absolute; inset: 0; background: var(--hero); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; }
+.splash .disc { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: grid; place-items: center; animation: pop .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+.splash .disc img { width: 56px; height: 56px; object-fit: contain; }
+.splash .ttl { font: 700 calc(34px * var(--fs))/1 var(--title); letter-spacing: -.5px; animation: fadeup .5s .25s both; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .splash .disc, .splash .ttl { animation: none; } }
+.device:has(.app .splash) .sysbar { background: #1630B5; color: #fff; }
+.otp.err span { border: 2px solid var(--err); }
+.auth-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-height: 48px; }
+.auth-links .muted { color: var(--muted); font-size: calc(14px * var(--fs)); padding-left: 4px; }
+.checks { list-style: none; margin: -8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.checks li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: calc(14px * var(--fs)); }
+.checks li.ok { color: var(--ok); }

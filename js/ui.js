@@ -26,7 +26,7 @@
       const lead = o.back ? '<button class="ib" data-back aria-label="Back">' + ic('arrow_back') + '</button>'
         : o.close ? '<button class="ib" data-back aria-label="Close">' + ic('close') + '</button>'
         : o.menu ? '<button class="ib"' + nav(o.menu) + ' aria-label="Menu">' + ic('menu') + '</button>' : '';
-      const mid = o.logo ? '<img class="logo" src="assets/wordmark-navy.png" alt="anasset"><span class="grow"></span>' : '<div class="t">' + (o.title || '') + '</div>';
+      const mid = o.logo ? (P.ui && P.ui.app === 'pos' ? U.appTitle() : '<img class="logo" src="assets/wordmark-navy.png" alt="anasset">') + '<span class="grow"></span>' : '<div class="t">' + (o.title || '') + '</div>';
       return '<header class="bar">' + lead + mid + (o.off ? U.net(o.pending) : '') + (o.right || '') + '</header>';
     },
     // Text action for the top bar, e.g. "Save".
@@ -47,8 +47,10 @@
     dec: s => String(s).replace(/^((?:GHS )?[\d,]+)(\.\d\d)(.*)$/, '$1<span class="dec">$2</span>$3'),
     big: (n, cap, o) => '<div class="big' + (o && o.center ? ' center' : '') + '"><div class="n' + (o && o.tone ? ' ' + o.tone : '') + '">' + U.dec(n) + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
 
+    // POS app title: the flame and "ePOS" (the app's name on screen, 19 Dec 2026).
+    appTitle: () => '<span class="apptitle"><img src="assets/flame.png" alt="">ePOS</span>',
     // Navy hero for home screens. o: { off, pending, label, n, cap, actions: [{icon, label, go, act, arg, badge}] }
-    hero: o => '<div class="hero"><div class="top"><img src="assets/wordmark-white.png" alt="anasset"><span class="grow"></span>' + (o.off ? U.net(o.pending) : '') + (o.right || '') + '</div>' +
+    hero: o => '<div class="hero"><div class="top">' + U.appTitle() + '<span class="grow"></span>' + (o.off ? U.net(o.pending) : '') + (o.right || '') + '</div>' +
       (o.label ? '<div class="k">' + o.label + '</div>' : '') + (o.n ? '<div class="n">' + U.dec(o.n) + '</div>' : '') + (o.cap ? '<div class="c">' + o.cap + '</div>' : '') +
       (o.actions ? '<div class="acts">' + o.actions.map(a => '<button' + nav(a) + '><span class="o">' + ic(a.icon) + (a.badge ? '<span class="badge">' + a.badge + '</span>' : '') + '</span>' + a.label + '</button>').join('') + '</div>' : '') + '</div>',
     hcard: (label, n, cap) => '<div class="hcard"><div class="k">' + label + '</div><div class="n">' + U.dec(n) + '</div>' + (cap ? '<div class="c">' + cap + '</div>' : '') + '</div>',
