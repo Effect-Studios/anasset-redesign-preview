@@ -366,16 +366,27 @@
   });
 
   // ---------- ACCESSORIES & PICKUPS ----------
+  // Product pictures. The app shows each item's photo from the server (item.image); these drawings are sample pictures.
+  const ART = {
+    reg: '<circle cx="30" cy="35" r="17" fill="#3A3F4B"/><circle cx="30" cy="35" r="11" fill="#D5D9E1"/><path d="M30 35l6-7" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="35" r="2.2" fill="#3A3F4B"/><rect x="45" y="31" width="14" height="8" rx="2" fill="#B8BDC7"/><rect x="24" y="10" width="12" height="9" rx="2" fill="#C9A44C"/>',
+    hose: '<ellipse cx="30" cy="36" rx="21" ry="15" fill="none" stroke="#FF7A00" stroke-width="5"/><ellipse cx="30" cy="36" rx="12" ry="8" fill="none" stroke="#D96600" stroke-width="5"/><path d="M51 36c5-8 3-19-6-23" fill="none" stroke="#FF7A00" stroke-width="5" stroke-linecap="round"/><rect x="39" y="7" width="11" height="7" rx="1.5" fill="#C9A44C" transform="rotate(-20 44 10)"/>',
+    stove: '<rect x="5" y="15" width="54" height="34" rx="5" fill="#2B2F38"/><circle cx="20" cy="30" r="9" fill="none" stroke="#8A919E" stroke-width="3"/><circle cx="20" cy="30" r="3" fill="#8A919E"/><circle cx="44" cy="30" r="9" fill="none" stroke="#8A919E" stroke-width="3"/><circle cx="44" cy="30" r="3" fill="#8A919E"/><rect x="5" y="45" width="54" height="9" rx="3" fill="#C4C9D2"/><circle cx="20" cy="49.5" r="2.5" fill="#2B2F38"/><circle cx="44" cy="49.5" r="2.5" fill="#2B2F38"/>',
+    clip: '<circle cx="23" cy="36" r="12" fill="none" stroke="#9AA1AD" stroke-width="4"/><rect x="17" y="20" width="12" height="7" rx="1.5" fill="#6E7582"/><circle cx="41" cy="30" r="12" fill="none" stroke="#B8BDC7" stroke-width="4"/><rect x="35" y="14" width="12" height="7" rx="1.5" fill="#8A919E"/>',
+    key: '<circle cx="18" cy="32" r="10" fill="none" stroke="#C9A44C" stroke-width="5"/><rect x="27" y="29" width="30" height="6" rx="2" fill="#C9A44C"/><rect x="44" y="35" width="5" height="7" fill="#C9A44C"/><rect x="51" y="35" width="5" height="10" fill="#C9A44C"/>',
+    detect: '<rect x="20" y="6" width="24" height="44" rx="7" fill="#F4F5F8" stroke="#C4C9D2" stroke-width="2"/><rect x="25" y="12" width="14" height="9" rx="2" fill="#2B2F38"/><circle cx="32" cy="29" r="3" fill="#E5484D"/><rect x="26" y="36" width="12" height="2" rx="1" fill="#C4C9D2"/><rect x="26" y="40" width="12" height="2" rx="1" fill="#C4C9D2"/><rect x="29" y="50" width="6" height="9" rx="2" fill="#8A919E"/>'
+  };
+  const art = k => '<svg viewBox="0 0 64 64" aria-hidden="true">' + ART[k] + '</svg>';
   const ACC = [
-    { n: 'Low-pressure regulator', p: 85 },
-    { n: 'Gas hose, 1.5 m', p: 35, st: '3 left', tone: 'warn' },
-    { n: 'Two-burner stove top', p: 420 },
-    { n: 'Hose clips (pair)', p: 10, st: 'Out of stock', tone: 'err', out: true },
-    { n: 'Cylinder valve key', p: 25 },
-    { n: 'Gas leak detector', p: 150 }
+    { n: 'Low-pressure regulator', p: 85, k: 'reg' },
+    { n: 'Gas hose, 1.5 m', p: 35, st: '3 left', tone: 'warn', k: 'hose' },
+    { n: 'Two-burner stove top', p: 420, k: 'stove' },
+    { n: 'Hose clips (pair)', p: 10, st: 'Out of stock', tone: 'err', out: true, k: 'clip' },
+    { n: 'Cylinder valve key', p: 25, k: 'key' },
+    { n: 'Gas leak detector', p: 150, k: 'detect' }
   ];
-  const accRows = () => U.rows(ACC.map(a => U.row({ label: a.n, value: M(a.p), vsub: a.st, vtone: a.tone, go: a.out ? null : 'pos-acc-detail', cls: a.out ? 'muted' : '' })).join(''));
-  const basketRows = () => U.rows([['Low-pressure regulator', 1, 85], ['Gas hose, 1.5 m', 2, 35]].map(r => U.row({ label: r[0], sub: M(r[2]) + ' each', right: U.stepper(r[1], { act: 'toastPos', arg: 'Quantity updated.' }, { act: 'toastPos', arg: 'Quantity updated.' }, 'Quantity') })).join(''));
+  const accRows = () => U.rows(ACC.map(a => U.row({ img: art(a.k), label: a.n, value: M(a.p), vsub: a.st, vtone: a.tone, go: a.out ? null : 'pos-acc-detail', cls: a.out ? 'muted' : '' })).join(''));
+  // Basket line: picture, name, price each and the stepper below; line total on the right. Fits a 360 px phone.
+  const basketRows = () => U.rows([['Low-pressure regulator', 1, 85, 'reg'], ['Gas hose, 1.5 m', 2, 35, 'hose']].map(r => '<div class="r basket-row"><span class="thumb">' + art(r[3]) + '</span><span class="l"><b>' + r[0] + '</b><small>' + M(r[2]) + ' each</small>' + U.stepper(r[1], { act: 'toastPos', arg: 'Quantity updated.' }, { act: 'toastPos', arg: 'Quantity updated.' }, 'Quantity') + '</span><span class="v">' + M(r[1] * r[2]) + '</span></div>').join(''));
   P.def('pos-acc', {
     app: 'pos', group: G.acc, title: 'Accessories', render: T(c => {
       const off = c.off ? U.notice('warn', 'cloud_off', 'Offline. Last stock count.') : '';
@@ -385,11 +396,11 @@
         return '<div class="panes">' + left + right + '</div>';
       }
       return sub(c, 'Accessories', off + accRows(), U.foot(U.btn('View basket', { amt: M(155), go: 'pos-basket' })), U.barIcon('search', 'Search', {}));
-    }), notes: { what: 'Name and price per row. Stock shows only when low or out.', try: ['Tap an item.', 'Tap View basket.'] }
+    }), notes: { what: 'Picture, name and price per row. Stock shows only when low or out.', changed: ['The product picture is back on each row, in the basket and on the item screen, as in the app today.'], keep: ['Pictures come from each accessory’s image on the server. The drawings here are sample pictures.'], try: ['Tap an item.', 'Tap View basket.'] }
   });
   P.def('pos-acc-detail', {
     app: 'pos', group: G.acc, title: 'Accessory detail', render: T(c => sub(c, 'Gas hose, 1.5 m',
-      U.big(M(35), '<span class="st-warn">3 left</span>') + (c.off ? U.notice('warn', 'cloud_off', 'Offline. Last stock count.') : '') +
+      '<div class="thumb lg">' + art('hose') + '</div>' + U.big(M(35), '<span class="st-warn">3 left</span>') + (c.off ? U.notice('warn', 'cloud_off', 'Offline. Last stock count.') : '') +
       U.rows(U.row({ label: 'Quantity', right: U.stepper(2, { act: 'toastPos', arg: '1' }, { act: 'toastPos', arg: 'Only 3 in stock.' }, 'Quantity') })),
       U.foot(U.btn('Add to basket', { amt: M(70), go: 'pos-basket' }))))
   });

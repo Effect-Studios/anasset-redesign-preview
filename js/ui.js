@@ -56,13 +56,13 @@
     sec: (title, html, act) => '<section class="sec">' + (title ? '<h2><span>' + title + '</span>' + (act || '') + '</h2>' : '') + html + '</section>',
     rows: html => '<div class="rows">' + html + '</div>',
 
-    // Row. o: { icon, label, sub, value, vsub, tone, nav, chev, avatar, cnt, cls, right }
+    // Row. o: { icon, img, label, sub, value, vsub, tone, nav, chev, avatar, cnt, cls, right }
     row(o) {
       const tap = !!(o.go || o.act || o.back);
       const tag = tap ? 'button' : 'div';
       const v = o.value !== undefined ? '<span class="v' + (o.tone ? ' st-' + o.tone : '') + '">' + o.value + (o.vsub ? '<small class="' + (o.vtone ? 'st-' + o.vtone : 'muted') + '">' + o.vsub + '</small>' : '') + '</span>' : '';
       return '<' + tag + ' class="r' + (tap ? ' tap' : '') + (o.cls ? ' ' + o.cls : '') + '"' + nav(o) + '>' +
-        (o.avatar ? '<span class="avatar">' + o.avatar + '</span>' : o.icon ? ic(o.icon) : '') +
+        (o.img ? '<span class="thumb">' + o.img + '</span>' : o.avatar ? '<span class="avatar">' + o.avatar + '</span>' : o.icon ? ic(o.icon) : '') +
         '<span class="l"><b>' + o.label + '</b>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' + v + (o.right || '') +
         (o.cnt ? '<span class="cnt' + (o.cntTone ? ' ' + o.cntTone : '') + '">' + o.cnt + '</span>' : '') +
         (tap && o.chev !== false ? ic('chevron_right', 'chev') : '') + '</' + tag + '>';

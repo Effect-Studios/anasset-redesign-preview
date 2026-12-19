@@ -436,3 +436,16 @@
 .field .box .trail.on { background: var(--primary); color: #fff; }
 .device[data-theme='dark'] .field .box .trail { background: var(--bg2); }
 .device[data-theme='dark'] .field .box .trail.on { background: #8FA0FF; color: #0B1020; }
+
+/* Accessory pictures: square tile left of the row, large on the item screen */
+.thumb { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--bg2); display: grid; place-items: center; overflow: hidden; }
+.thumb svg { width: 46px; height: 46px; }
+.thumb.lg { width: 100%; height: calc(176px * var(--fs)); border-radius: 20px; background: var(--card); margin-bottom: 16px; }
+.thumb.lg svg { width: 132px; height: 132px; }
+.r.muted .thumb svg { opacity: .45; }
+.r .thumb + .l { margin-left: -4px; }
+.r:has(.thumb) .l b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+.basket-row { align-items: flex-start; padding: 12px 0; }
+.basket-row .l b { white-space: normal; }
+.basket-row .l .stepper { margin-top: 8px; }
+.basket-row .v { padding-top: 2px; }
