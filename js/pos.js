@@ -101,8 +101,8 @@
     return s.lines.map((l, i) => U.sec(s.lines.length > 1 ? 'Cylinder ' + (i + 1) : 'Size',
       U.chips(SIZES.map(z => ({ label: z + ' kg', on: l.size === z, act: 'posSize', arg: i + '|' + z })), 'two', 'Cylinder size') +
       U.rows(U.row({ label: 'Cylinders', right: U.stepper(l.count, { act: 'posCount', arg: i + '|-1' }, { act: 'posCount', arg: i + '|1' }, 'Cylinders') })) +
-      U.fields(U.field({ label: 'Kg filled', value: fmtQty(l.qty), unit: 'kg', mode: 'decimal' }) + (manual ? U.field({ label: 'Amount each', value: M(parseFloat(l.qty) * RATE, false), prefix: 'GHS', mode: 'decimal' }) : '')) +
-      (s.lines.length > 1 ? U.btn('Remove', { kind: 'danger-text', act: 'posRemoveLine', arg: i }) : ''))).join('') +
+      U.fields(U.field({ label: 'Kg filled', value: fmtQty(l.qty), unit: 'kg', mode: 'decimal' }) + (manual ? U.field({ label: 'Amount each', value: M(parseFloat(l.qty) * RATE, false), prefix: 'GHS', mode: 'decimal' }) : '')),
+      s.lines.length > 1 ? U.btn('Remove', { kind: 'danger-text', small: true, act: 'posRemoveLine', arg: i }) : '')).join('') +
       (s.lines.length < 10 ? '<div style="margin-top:8px">' + U.moreLink('Add another size', { act: 'posAddLine' }) + '</div>' : '');
   }
   const payChips = () => U.sec('Payment', U.chips(PAY.map(p => ({ label: p, on: S().pay === p, act: 'posPay', arg: p })), 'two', 'Payment method'));
@@ -184,8 +184,10 @@
   P.def('pos-fill', {
     app: 'pos', group: G.sell, title: 'Fill cylinder form',
     render: T(c => fillScreen(c)),
-    notes: { what: 'One column: customer, size, count, kg, payment. The amount sits in the button.', changed: ['Sizes are big chips without prices.', 'No helper text.', 'Payment has no default.'], try: ['Tap a size.', 'Use + and −.', 'Tap Continue.'], keep: ['Quantity filled allows at most 2 decimals.', 'Same-size lines stay as separate rows.', 'Up to 10 lines.'] }
+    notes: { what: 'One column: customer, size, count, kg, payment. The amount sits in the button.', changed: ['Sizes are big chips without prices.', 'No helper text.', 'Payment has no default.'], try: ['Tap a size.', 'Use + and −.', 'Tap Add another size.', 'Tap Continue.'], keep: ['Quantity filled allows at most 2 decimals.', 'Same-size lines stay as separate rows.', 'Up to 10 lines.'] }
   });
+  const twoSizes = fn => c => { const k = JSON.stringify(S()); P.actions.posType('cyl'); S().lines = [{ size: '14.5', qty: '14.5', count: 2 }, { size: '6', qty: '6', count: 1 }]; const h = fn(c); P.st.pos = JSON.parse(k); return h; };
+  P.def('pos-fill-multi', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'two sizes', render: T(twoSizes(c => fillScreen(c))), notes: { what: 'Add another size adds a second block: size, count and kg. Each block has Remove. One total in the button.', try: ['Tap Add another size.', 'Tap Remove.'], keep: ['Up to 10 lines in one sale.', 'Same-size lines stay as separate rows.', 'Each line keeps its own kg filled and amount.'] } });
   P.def('pos-fill-nopay', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'missing payment', render: T(c => { const keep = S().pay; S().pay = null; const h = fillScreen(c); S().pay = keep; return h; }), notes: { what: 'The button is off and says why in four words.' } });
   P.def('pos-fill-veh', { app: 'pos', group: G.sell, title: 'Fill vehicle form', render: T(c => { const k = JSON.stringify(S()); P.actions.posType('veh'); const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'Autogas: kg only. No size or count.' } });
   P.def('pos-fill-bulk', { app: 'pos', group: G.sell, title: 'Bulk customer form', render: T(c => { const k = JSON.stringify(S()); P.actions.posType('bulk'); S().cust = 'none'; S().pay = 'Bank transfer'; S().lines = [{ size: '14.5', qty: '14.5', count: 5 }]; const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'A bulk sale needs a registered bulk customer. Vouchers do not apply.', keep: ['New bulk customers cannot be created here.'] } });
@@ -204,6 +206,7 @@
     app: 'pos', group: G.sell, title: 'Review sale', render: T(c => reviewScreen(c)),
     notes: { what: 'The total once, then one row per item. Tap the voucher to change it.', changed: ['No table, no second total, no voucher card.'], try: ['Tap Voucher.', 'Tap Confirm sale.'], keep: ['Vouchers need a connection.', 'Receipt money comes from the server.'] }
   });
+  P.def('pos-review-multi', { app: 'pos', group: G.sell, title: 'Review sale', state: 'two sizes', render: T(twoSizes(c => reviewScreen(c))), notes: { what: 'One row per size, then the voucher, then one total at the top.', keep: ['The receipt lists each line.'] } });
   const voucherSheet = () => U.sheet('Voucher', U.fields(U.field({ label: 'Amount', value: '19.20', prefix: 'GHS', focus: true, mode: 'decimal', hint: 'Up to ' + M(CUST.voucher) })) +
     '<div style="margin-top:24px">' + U.btn('Apply', { act: 'posVoucher', arg: 'applied', back: true }) + U.btn('Don’t use voucher', { kind: 'text', block: true, act: 'posVoucher', arg: 'none', back: true }) + '</div>');
   P.def('pos-voucher-edit', { app: 'pos', group: G.sell, title: 'Voucher', state: 'editing', render: T(c => { const k = S().voucher; S().voucher = 'none'; const h = reviewScreen(c, voucherSheet()); S().voucher = k; return h; }), notes: { what: 'One field and one button.', keep: ['Errors: “The voucher cannot be more than the sale total.” and “Only GHS x is available.”'] } });

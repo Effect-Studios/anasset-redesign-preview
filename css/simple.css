@@ -399,3 +399,6 @@
 .auth > .mark .muted { color: rgba(255, 255, 255, .75) !important; }
 .device.phone:has(.auth > .mark) .sysbar { background: #1630B5; color: #fff; }
 @container (min-width: 600px) { .auth > .mark { margin: 0; border-radius: 20px; } }
+
+/* Remove on a size block sits in its title row (19 Dec 2026) */
+.sec > h2 .btn.danger-text { min-height: 36px; padding: 0 8px; font: 600 calc(14px * var(--fs)) var(--text); }
