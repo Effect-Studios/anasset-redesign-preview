@@ -348,9 +348,11 @@
 .hero .c { position: relative; z-index: 1; margin-top: 8px; color: rgba(255, 255, 255, .74); font-size: calc(15px * var(--fs)); }
 .acts { position: relative; z-index: 1; display: flex; gap: 4px; margin-top: 28px; }
 .acts button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font-size: calc(13px * var(--fs)); font-weight: 600; cursor: pointer; text-align: center; line-height: 1.2; }
-.acts .o { width: 56px; height: 56px; border-radius: 50%; background: var(--sky); color: var(--deep); display: grid; place-items: center; position: relative; }
+/* Round actions are a white tint of the navy block, with white icons (Revolut, Monzo). Bright cyan clashed with the blue. */
+.acts .o { width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; display: grid; place-items: center; position: relative; transition: background .15s; }
+.acts button:active .o { background: rgba(255, 255, 255, .26); }
 .acts .o .ms { font-size: 26px; }
-.acts .badge { position: absolute; top: -4px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--orange); color: #1A0A00; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--deep); }
+.acts .badge { position: absolute; top: -4px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--orange); color: #1A0A00; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 0; }
 .page.lift { margin-top: -24px; position: relative; z-index: 1; }
 .device:has(.app .hero) .sysbar { background: #1630B5; color: #fff; }
 .hero .net { background: rgba(255, 255, 255, .14); color: #FFD3A8; }
@@ -370,7 +372,7 @@
 .app:has(.result.brand) { background: var(--hero); }
 .app:has(.result.brand) .foot { background: transparent; }
 .result.brand { color: #fff; }
-.result.brand .ico { background: var(--sky); color: var(--deep); }
+.result.brand .ico { background: #fff; color: var(--navy); }
 .result.brand p { color: rgba(255, 255, 255, .78); }
 .result.brand h1 { color: #fff; }
 .app:has(.result.brand) .btn.primary { background: #fff; color: var(--navy); }
