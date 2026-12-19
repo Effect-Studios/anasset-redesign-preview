@@ -74,11 +74,11 @@
     filters: (items) => '<div class="filters">' + items.map(i => '<button class="fc' + (i.on ? ' on' : '') + '"' + nav(i) + '>' + (i.on ? ic('check') : '') + i.label + '</button>').join('') + '</div>',
     tabs: (items) => '<div class="tabs" role="tablist">' + items.map(i => '<button role="tab" class="' + (i.on ? 'on' : '') + '" aria-selected="' + !!i.on + '"' + nav(Object.assign({ replace: true }, i)) + '>' + i.label + '</button>').join('') + '</div>',
 
-    // Field. o: { label, value, ph, unit, prefix, err, focus, opt, textarea, hint, mode, readonly }
+    // Field. o: { label, value, ph, unit, prefix, err, focus, opt, textarea, hint, mode, readonly, attr, trail }
     field(o) {
       const input = o.textarea
         ? '<textarea placeholder="' + esc(o.ph || '') + '"' + (o.readonly ? ' readonly' : '') + '>' + esc(o.value || '') + '</textarea>'
-        : '<input type="' + (o.type || 'text') + '" inputmode="' + (o.mode || 'text') + '" value="' + esc(o.value || '') + '" placeholder="' + esc(o.ph || '') + '"' + (o.readonly ? ' readonly' : '') + ' aria-label="' + esc(String(o.label || '').replace(/<[^>]+>/g, '')) + '">';
+        : '<input type="' + (o.type || 'text') + '" inputmode="' + (o.mode || 'text') + '" value="' + esc(o.value || '') + '" placeholder="' + esc(o.ph || '') + '"' + (o.readonly ? ' readonly' : '') + (o.attr || '') + ' aria-label="' + esc(String(o.label || '').replace(/<[^>]+>/g, '')) + '">';
       return '<div class="field' + (o.err ? ' err' : '') + '">' + (o.label ? '<label>' + o.label + (o.opt ? ' <span class="opt">(optional)</span>' : '') + '</label>' : '') +
         '<div class="box' + (o.focus ? ' focus' : '') + '">' + (o.lead ? ic(o.lead, 'sm muted') : '') + (o.prefix ? '<span class="u">' + o.prefix + '</span>' : '') + input + (o.unit ? '<span class="u">' + o.unit + '</span>' : '') + (o.trail || '') + '</div>' +
         (o.err ? '<div class="msg" role="alert">' + ic('error') + '<span>' + o.err + '</span></div>' : o.hint ? '<div class="hint">' + o.hint + '</div>' : '') + '</div>';
