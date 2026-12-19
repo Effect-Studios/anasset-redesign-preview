@@ -157,6 +157,7 @@
     if (n.changed && n.changed.length) h += '<h4>What changes</h4><ul>' + n.changed.map(x => '<li>' + x + '</li>').join('') + '</ul>';
     if (n.try && n.try.length) h += '<h4>Try this</h4><ul>' + n.try.map(x => '<li>' + x + '</li>').join('') + '</ul>';
     if (n.keep && n.keep.length) h += '<h4>Rules kept</h4><ul>' + n.keep.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+    if (n.refs && n.refs.length) h += '<h4>Based on (Mobbin)</h4><ul>' + n.refs.map(r => '<li><a href="https://mobbin.com/screens/' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a>: ' + esc(r[2]) + '</li>').join('') + '</ul>';
     if (P.stack.length) h += '<button class="sh-backlink back-btn" data-back style="min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #C9CDD8;background:#fff;font-weight:650;cursor:pointer">◂ Back (Android Back)</button>';
     h += '<div class="sample">Sample data only. Names, amounts, codes and places are made up for this preview.</div>';
     els.notes.innerHTML = h;

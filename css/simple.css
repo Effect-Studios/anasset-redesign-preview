@@ -402,3 +402,34 @@
 
 /* Remove on a size block sits in its title row (19 Dec 2026) */
 .sec > h2 .btn.danger-text { min-height: 36px; padding: 0 8px; font: 600 calc(14px * var(--fs)) var(--text); }
+
+/* Size grid, fill sheet and kg/amount switch (19 Dec 2026, round 3).
+   Sources: Bolt Food and 7-Eleven tiles, Setel and Shell fill presets, Binance long-list sheet. */
+.sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@container (min-width: 600px) { .sizes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.size-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: calc(92px * var(--fs)); padding: 10px 4px 12px; border-radius: 16px; background: var(--card); border: 2px solid transparent; color: var(--ink); cursor: pointer; font: inherit; }
+.size-tile b { font: 700 calc(17px * var(--fs))/1.1 var(--title); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.size-tile .cyl rect { fill: #C3CBEA; }
+.size-tile .cyl rect.top { fill: #A9B3DE; }
+.size-tile.on { border-color: var(--primary); }
+.size-tile.on .cyl rect { fill: var(--primary); }
+.size-tile.on .cyl rect.top { fill: #33479F; }
+.size-tile .cnt { position: absolute; top: 6px; right: 6px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--orange); color: #1A0A00; font: 700 calc(13px * var(--fs))/24px var(--text); font-style: normal; }
+.size-tile.more { color: var(--primary); justify-content: center; }
+.size-tile.more .ms { font-size: 30px; }
+.device[data-theme='dark'] .size-tile .cyl rect { fill: #39405A; }
+.device[data-theme='dark'] .size-tile .cyl rect.top { fill: #4A5274; }
+.device[data-theme='dark'] .size-tile.on .cyl rect, .device[data-theme='dark'] .size-tile.on .cyl rect.top { fill: #8FA0FF; }
+.chips.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; }
+.chips.seg .chip { min-height: 44px; border: 0; border-radius: 999px; background: none; padding: 0 8px; }
+.chips.seg .chip.on { background: var(--primary); color: #fff; padding: 0 8px; }
+.chips.quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.chips.quick .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; }
+.sheet-cyl { display: inline-flex; align-items: center; gap: 10px; }
+.sheet-cyl .cyl rect { fill: var(--primary); }
+.sheet-cyl .cyl rect.top { fill: #33479F; }
+.sheet .why { text-align: center; color: var(--muted); font-size: calc(14px * var(--fs)); margin: 6px 0 0; }
+.chips.seg + .fields { margin-top: 0; }
+.r .ms svg.cyl { width: 20px; height: 30px; }
+.r .ms svg.cyl rect { fill: currentColor; }
+.r .ms svg.cyl rect.top { opacity: .7; }

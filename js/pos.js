@@ -8,7 +8,11 @@
   const RATE = 20;
   const STATION = 'Awudome Station', USER = 'Ama Owusu', ROLE_NAME = { cashier: 'Cashier', supervisor: 'Supervisor', assistant: 'Supervisor assistant' };
   const PAY = ['Cash', 'Mobile Money', 'Card', 'Bank transfer', 'Cheque'];
-  const SIZES = ['6', '12.5', '14.5', '50'];
+  // Real list: Remote Config `cylinder_capacities` (Dev and Production, 19 Dec 2026). The list can grow without an app update.
+  const SIZES = ['3', '6', '12.5', '14.5', '25', '35', '45', '52', '55'];
+  const SIZES_MORE = ['5', '9', '15', '19', '37.5', '47.5']; // sample only: shows a longer list
+  const MOST_USED = ['14.5', '12.5', '6', '3', '52', '25', '45', '35', '55', '15', '9', '5', '19', '37.5', '47.5']; // sample order from this station's sales
+  const GHS_PRESETS = [50, 100, 200];
   const TYPES = {
     cyl: { name: 'Fill cylinder', icon: 'propane_tank' },
     veh: { name: 'Fill vehicle', icon: 'local_gas_station' },
@@ -20,7 +24,7 @@
   const BULK = { name: 'Tema Gas Distributors', phone: '030 221 4410', ini: 'TG' };
 
   function fresh() {
-    return { type: 'cyl', cust: 'sel', lines: [{ size: '14.5', qty: '14.5', count: 2 }], pay: 'Cash', voucher: 'applied', vAmt: 19.20, acc: false, more: false };
+    return { type: 'cyl', cust: 'sel', lines: [{ size: '14.5', qty: '14.5', count: 2 }], pay: 'Cash', voucher: 'applied', vAmt: 19.20, acc: false, more: false, edit: null, mode: 'kg', many: false };
   }
   P.st = P.st || {};
   P.st.pos = fresh();
@@ -33,20 +37,33 @@
   const total = () => Math.max(0, subtotal() - vouch() - discount());
   const fmtQty = q => String(parseFloat(q)).replace(/\.0+$/, '');
   const lineLabel = l => S().type === 'veh' ? fmtQty(l.qty) + ' kg autogas' : l.count + ' × ' + fmtQty(l.size || l.qty) + ' kg';
+  const fillText = l => (parseFloat(l.qty) === parseFloat(l.size) ? 'Full · ' : '') + fmtQty(l.qty) + ' kg' + (l.count > 1 ? ' each' : '');
+  const r2 = n => Math.round(n * 100) / 100;
+  // Drawn cylinder: taller for bigger sizes, so sizes are told apart at a glance.
+  const cyl = z => { const k = +z, h = k <= 6 ? 17 : k <= 15 ? 25 : 33, w = k <= 6 ? 20 : 22, x = (28 - w) / 2, y = 40 - h;
+    return '<svg class="cyl" viewBox="0 0 28 44" width="28" height="44" aria-hidden="true"><rect class="top" x="' + (x + w * .25) + '" y="' + (y - 6) + '" width="' + (w * .5) + '" height="8" rx="2"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/><rect x="' + (x + 2) + '" y="' + (y + h - 1) + '" width="' + (w - 4) + '" height="5" rx="1.5"/></svg>'; };
+  const tgt = t => t === 'veh' ? S().lines[0] : S().edit;
   const custName = () => S().type === 'bulk' ? BULK.name : CUST.name;
 
   // ---------- actions ----------
-  P.act('posType', t => { const s = S(); s.type = t; s.acc = false; if (t === 'veh') s.lines = [{ size: '', qty: '12.4', count: 1 }]; else if (s.lines[0].size === '') s.lines = [{ size: '14.5', qty: '14.5', count: 2 }]; if (t === 'bulk') { s.voucher = 'none'; } });
-  P.act('posSize', a => { const [i, sz] = a.split('|'); const l = S().lines[+i]; l.size = sz; l.qty = sz; });
-  P.act('posCount', a => { const [i, d] = a.split('|'); const l = S().lines[+i]; l.count = Math.max(1, Math.min(100, l.count + Number(d))); });
-  P.act('posAddLine', () => { if (S().lines.length < 10) S().lines.push({ size: '6', qty: '6', count: 1 }); });
-  P.act('posRemoveLine', i => { S().lines.splice(+i, 1); });
+  P.act('posType', t => { const s = S(); s.type = t; s.acc = false; if (t === 'veh') s.lines = [{ size: '', qty: '12.4', count: 1 }]; else if (!s.lines.length || s.lines[0].size === '') s.lines = [{ size: '14.5', qty: '14.5', count: 2 }]; if (t === 'bulk') { s.voucher = 'none'; } });
+  // Size tile: opens the fill sheet for a new line of that size.
+  P.act('posPick', z => { S().edit = { i: -1, size: z, qty: '', count: 1 }; });
+  // Line in the sale: opens the same sheet to change or remove it.
+  P.act('posEdit', i => { const l = S().lines[+i]; S().edit = { i: +i, size: l.size, qty: l.qty, count: l.count }; });
+  P.act('posMode', m => { S().mode = m; });
+  P.act('posFull', () => { const e = S().edit; e.qty = e.size; });
+  P.act('posGhs', a => { const [t, v] = a.split('|'); const l = tgt(t); l.qty = String(r2(Number(v) / (RATE * (l.count || 1)))); });
+  P.act('posEditCount', d => { const e = S().edit; e.count = Math.max(1, Math.min(100, e.count + Number(d))); });
+  P.act('posEditSave', () => { const s = S(), e = s.edit; if (!e || !e.qty) return; const l = { size: e.size, qty: e.qty, count: e.count }; if (e.i < 0) s.lines.push(l); else s.lines[e.i] = l; s.edit = null; });
+  P.act('posEditRemove', () => { const s = S(); if (s.edit && s.edit.i >= 0) s.lines.splice(s.edit.i, 1); s.edit = null; });
+  P.act('posEditClose', () => { S().edit = null; });
   P.act('posPay', p => { S().pay = p; });
   P.act('posCust', v => { S().cust = v; if (v !== 'sel') S().voucher = 'none'; });
   P.act('posVoucher', v => { S().voucher = v; });
   P.act('posMore', () => { S().more = !S().more; });
   P.act('posAcc', () => { S().acc = true; });
-  P.act('posNewSale', () => { P.st.pos = fresh(); S().cust = 'none'; S().pay = null; S().voucher = 'none'; S().lines = [{ size: '14.5', qty: '14.5', count: 1 }]; });
+  P.act('posNewSale', () => { P.st.pos = fresh(); S().cust = 'none'; S().pay = null; S().voucher = 'none'; S().lines = []; });
   P.act('toastPos', msg => { P.st.toast = msg; setTimeout(() => { if (P.st.toast === msg) { P.st.toast = null; P.render(); } }, 2600); });
   const toast = () => P.st.toast ? U.snack(P.st.toast) : '';
   const T = fn => c => fn(c) + toast();
@@ -92,18 +109,54 @@
     }
     return U.sheet(bulk ? 'Bulk customer' : 'Customer', html + (bulk || state === 'nomatch' ? '' : U.btn('Sell without customer', { kind: 'text', block: true, act: 'posCust', arg: 'none', back: true })));
   }
+  // Kg or money: the cashier types what the customer asked for; the other value is worked out.
+  function amountEditor(l, t, manual) {
+    const count = l.count || 1, amt = l.qty ? r2(parseFloat(l.qty) * RATE * count) : 0;
+    if (manual) return U.fields(U.field({ label: 'Kg filled' + (count > 1 ? ', each' : ''), value: l.qty ? fmtQty(l.qty) : '', ph: '0', unit: 'kg', mode: 'decimal', focus: true }) + U.field({ label: 'Amount', value: l.qty ? M(amt, false) : '', ph: '0.00', prefix: 'GHS', mode: 'decimal' }));
+    const kg = S().mode === 'kg';
+    const seg = U.chips([{ label: 'Kg filled', on: kg, act: 'posMode', arg: 'kg' }, { label: 'Amount (GHS)', on: !kg, act: 'posMode', arg: 'ghs' }], 'seg', 'Enter by');
+    const field = kg
+      ? U.field({ label: 'Kg filled' + (count > 1 ? ', each cylinder' : ''), value: l.qty ? fmtQty(l.qty) : '', ph: '0', unit: 'kg', mode: 'decimal', focus: true, hint: l.qty ? '= ' + M(amt) + (count > 1 ? ' for ' + count + ' cylinders' : '') : 'GHS ' + RATE.toFixed(2) + ' per kg' })
+      : U.field({ label: 'Amount' + (count > 1 ? ' for ' + count + ' cylinders' : ''), value: l.qty ? M(amt, false) : '', ph: '0.00', prefix: 'GHS', mode: 'decimal', focus: true, hint: l.qty ? '= ' + fmtQty(l.qty) + ' kg' + (count > 1 ? ' in each cylinder' : '') : 'GHS ' + RATE.toFixed(2) + ' per kg' });
+    const presets = kg
+      ? (t === 'veh' ? [] : [{ label: 'Full · ' + fmtQty(l.size) + ' kg', on: l.qty && parseFloat(l.qty) === parseFloat(l.size), act: 'posFull' }])
+      : GHS_PRESETS.map(v => ({ label: 'GHS ' + v, on: !!l.qty && Math.abs(amt - v) < 0.05, act: 'posGhs', arg: t + '|' + v }));
+    return seg + U.fields(field) + (presets.length ? U.chips(presets, 'quick', 'Quick fill') : '');
+  }
+  function sizeGrid(c) {
+    const s = S(), all = (s.many ? SIZES.concat(SIZES_MORE) : SIZES).slice().sort((a, b) => a - b);
+    const cap = c.medium ? 10 : 9;
+    const shown = all.length > cap ? MOST_USED.filter(z => all.includes(z)).slice(0, cap - 1).sort((a, b) => a - b) : all;
+    const inSale = z => s.lines.filter(l => l.size === z).reduce((a, l) => a + l.count, 0);
+    const full = s.lines.length >= 10;
+    const tile = z => { const n = inSale(z);
+      return '<button class="size-tile' + (n ? ' on' : '') + '"' + U.nav(full ? { act: 'toastPos', arg: 'A sale can have up to 10 lines.' } : { act: 'posPick', arg: z, go: 'pos-fill-add' }) + ' aria-label="' + z + ' kg cylinder' + (n ? ', ' + n + ' in this sale' : '') + '">' + cyl(z) + '<b>' + fmtQty(z) + ' kg</b>' + (n ? '<i class="cnt">' + n + '</i>' : '') + '</button>'; };
+    return '<div class="sizes">' + shown.map(tile).join('') +
+      (all.length > cap ? '<button class="size-tile more"' + U.nav({ go: 'pos-sizes-all' }) + '>' + ic('apps') + '<b>All ' + all.length + '</b></button>' : '') + '</div>';
+  }
+  function saleLines() {
+    const s = S();
+    if (!s.lines.length) return '';
+    return U.sec('In this sale', U.rows(s.lines.map((l, i) => U.row({ icon: cyl(l.size), label: lineLabel(l), sub: fillText(l), value: M(lineAmt(l)), act: 'posEdit', arg: i, go: 'pos-fill-add' })).join('')));
+  }
   function lineEditor(c, manual) {
     const s = S();
-    if (s.type === 'veh') {
-      const l = s.lines[0];
-      return U.sec('', U.fields(U.field({ label: 'Kg filled', value: fmtQty(l.qty), unit: 'kg', mode: 'decimal', focus: true }) + (manual ? U.field({ label: 'Amount', value: M(lineAmt(l), false), prefix: 'GHS', mode: 'decimal' }) : '')));
-    }
-    return s.lines.map((l, i) => U.sec(s.lines.length > 1 ? 'Cylinder ' + (i + 1) : 'Size',
-      U.chips(SIZES.map(z => ({ label: z + ' kg', on: l.size === z, act: 'posSize', arg: i + '|' + z })), 'two', 'Cylinder size') +
-      U.rows(U.row({ label: 'Cylinders', right: U.stepper(l.count, { act: 'posCount', arg: i + '|-1' }, { act: 'posCount', arg: i + '|1' }, 'Cylinders') })) +
-      U.fields(U.field({ label: 'Kg filled', value: fmtQty(l.qty), unit: 'kg', mode: 'decimal' }) + (manual ? U.field({ label: 'Amount each', value: M(parseFloat(l.qty) * RATE, false), prefix: 'GHS', mode: 'decimal' }) : '')),
-      s.lines.length > 1 ? U.btn('Remove', { kind: 'danger-text', small: true, act: 'posRemoveLine', arg: i }) : '')).join('') +
-      (s.lines.length < 10 ? '<div style="margin-top:8px">' + U.moreLink('Add another size', { act: 'posAddLine' }) + '</div>' : '');
+    if (s.type === 'veh') return U.sec('Autogas', amountEditor(s.lines[0], 'veh', manual));
+    return U.sec('Tap a size', sizeGrid(c)) + saleLines();
+  }
+  // The fill sheet: one size, kg or money, count, add.
+  function fillSheet(c, manual) {
+    const s = S();
+    if (!s.edit) s.edit = { i: -1, size: '14.5', qty: '', count: 1 };
+    const e = s.edit, amt = e.qty ? r2(parseFloat(e.qty) * RATE * e.count) : 0, isNew = e.i < 0;
+    const why = e.qty ? '' : (manual || s.mode === 'kg' ? 'Enter the kg filled' : 'Enter the amount');
+    return U.sheet('<span class="sheet-cyl">' + cyl(e.size) + fmtQty(e.size) + ' kg cylinder</span>',
+      (manual ? U.notice('warn', 'error', 'Gas rate missing. Enter kg and amount.') + '<div style="height:12px"></div>' : '') +
+      amountEditor(e, 'edit', manual) +
+      U.rows(U.row({ label: 'Cylinders', right: U.stepper(e.count, { act: 'posEditCount', arg: -1 }, { act: 'posEditCount', arg: 1 }, 'Cylinders') })) +
+      '<div style="margin-top:16px">' + U.btn((isNew ? 'Add to sale' : 'Save'), { amt: e.qty ? M(amt) : null, act: 'posEditSave', back: !why, disabled: !!why }) + '</div>' +
+      (why ? '<p class="why">' + why + '</p>' : '') +
+      (isNew ? '' : U.btn('Remove from sale', { kind: 'danger-text', block: true, act: 'posEditRemove', back: true })));
   }
   const payChips = () => U.sec('Payment', U.chips(PAY.map(p => ({ label: p, on: S().pay === p, act: 'posPay', arg: p })), 'two', 'Payment method'));
   function saleForm(c, manual) {
@@ -112,6 +165,7 @@
   }
   function whyOff(c) {
     const s = S();
+    if (s.type !== 'veh' && !s.acc && !s.lines.length) return 'Tap a size to start';
     if (!s.pay) return 'Choose a payment method';
     if (s.type === 'bulk' && s.cust !== 'sel') return 'Add the bulk customer';
     if (c.off && vouch()) return 'Vouchers need internet';
@@ -119,7 +173,7 @@
   }
   function summaryRows(c, tapVoucher) {
     const s = S();
-    let h = s.lines.map(l => U.kv(lineLabel(l), M(lineAmt(l)))).join('');
+    let h = s.lines.map(l => U.kv(lineLabel(l), M(lineAmt(l)), s.type === 'veh' ? {} : { sub: fillText(l) })).join('');
     if (discount()) h += U.kv('Bulk discount', '−' + M(discount()), { tone: 'ok' });
     if (vouch()) h += U.row({ label: 'Voucher', value: '−' + M(vouch()), tone: 'ok', act: tapVoucher ? 'posVoucher' : null, arg: 'editing', go: tapVoucher ? 'pos-voucher-edit' : null });
     else if (s.cust === 'sel' && s.type !== 'bulk' && !c.off) h += U.row({ icon: 'redeem', label: 'Use voucher', value: M(CUST.voucher), tone: 'ok', act: 'posVoucher', arg: 'editing', go: 'pos-voucher-edit' });
@@ -179,22 +233,42 @@
   function fillScreen(c, overlay, manual) {
     if (c.wide) return tabletSell(c, overlay, manual);
     const why = whyOff(c);
-    return sub(c, TYPES[S().type].name, saleForm(c, manual), U.foot(U.btn('Continue', { amt: M(total()), go: why ? null : 'pos-review', disabled: !!why }), why)) + (overlay || '');
+    return sub(c, TYPES[S().type].name, saleForm(c, manual), U.foot(U.btn('Continue', { amt: subtotal() ? M(total()) : null, go: why ? null : 'pos-review', disabled: !!why }), why)) + (overlay || '');
   }
   P.def('pos-fill', {
     app: 'pos', group: G.sell, title: 'Fill cylinder form',
     render: T(c => fillScreen(c)),
-    notes: { what: 'One column: customer, size, count, kg, payment. The amount sits in the button.', changed: ['Sizes are big chips without prices.', 'No helper text.', 'Payment has no default.'], try: ['Tap a size.', 'Use + and −.', 'Tap Add another size.', 'Tap Continue.'], keep: ['Quantity filled allows at most 2 decimals.', 'Same-size lines stay as separate rows.', 'Up to 10 lines.'] }
+    notes: { what: 'All 9 real sizes fit in a 3 × 3 grid with no scrolling. Tap a size, enter the fill in a sheet, and it joins “In this sale”. Tap more sizes to add more lines. The total sits in the button.', changed: ['The size dropdown becomes a grid of tiles, sorted by kg, so each size always sits in the same place.', 'A tile shows how many of that size are in the sale.', 'Kg and amount are entered in a sheet, one size at a time.'], try: ['Tap 6 kg.', 'Tap “Full · 6 kg”, then Add to sale.', 'Tap a line in “In this sale” to change or remove it.'], keep: ['Sizes come from Remote Config `cylinder_capacities`: 3, 6, 12.5, 14.5, 25, 35, 45, 52 and 55 kg today.', 'Up to 10 lines in one sale.', 'Same-size lines can stay as separate lines.', 'Quantity filled allows at most 2 decimals.'],
+      refs: [['Bolt Food', '3f83e968-5321-4054-beeb-b7e6f4a0d8aa', 'product tiles you tap to add; the tile shows the count'], ['7-Eleven', 'baeb8723-2192-48a4-99a5-e371dc1611ee', 'item grid with a basket button that carries the total']] }
+  });
+  P.def('pos-fill-empty', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'empty', render: T(c => { const k = JSON.stringify(S()); S().lines = []; S().pay = null; const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'A new sale starts with the size grid. The button says what to do first.' } });
+  P.def('pos-fill-add', {
+    app: 'pos', group: G.sell, title: 'Fill sheet', state: 'add a size', render: T(c => fillScreen(c, fillSheet(c))),
+    notes: { what: 'One size at a time. Choose Kg filled or Amount (GHS): the cashier types what the customer asked for and the app works out the other. “Full” fills the kg for that size. Cylinders counts identical cylinders.', try: ['Tap “Full · 14.5 kg”.', 'Switch to Amount (GHS) and tap GHS 100.', 'Use + for 2 cylinders.', 'Tap Add to sale.'], keep: ['Kg filled and amount stay linked both ways, as in the app today.', 'The rate includes the customer’s extra charge per kg when there is one.', 'Count is 1 to 100.'],
+      refs: [['Setel', '8c761e63-b6cd-4221-a9c9-ce54ef536b6e', 'fuel app: switch between money and volume, with quick amounts and “Full tank”'], ['Shell', '5112e24b-ceb4-4f5f-a5e5-2ae8133bb78a', 'preset money amounts plus “Fill up”'], ['Uber Eats', '11050e02-1d39-4da9-a364-bc160b4ed137', 'item sheet with a count and “Add · price” in one button']] }
+  });
+  P.def('pos-fill-edit', { app: 'pos', group: G.sell, title: 'Fill sheet', state: 'change a line', render: T(c => { if (!S().edit || S().edit.i < 0) P.actions.posEdit(0); return fillScreen(c, fillSheet(c)); }), notes: { what: 'Tapping a line opens the same sheet with Save and Remove from sale.' } });
+  P.def('pos-fill-many', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'more than 9 sizes', render: T(c => { const k = S().many; S().many = true; const h = fillScreen(c); S().many = k; return h; }),
+    notes: { what: 'If the size list grows past 9 (10 on tablets), the grid shows the 8 most-sold sizes and an “All” tile. The screen never grows past 3 rows of sizes.', keep: ['The extra sizes here are sample only. Today there are 9.'], try: ['Tap “All 15”.'],
+      refs: [['Binance', '6f1a5714-eeba-4e2a-aa7e-070de2044eb9', 'long list in a sheet: search, popular first, then all']] } });
+  P.def('pos-sizes-all', {
+    app: 'pos', group: G.sell, title: 'All sizes', state: 'sheet', render: T(c => { const k = S().many; S().many = true;
+      const all = SIZES.concat(SIZES_MORE).sort((a, b) => a - b);
+      const row = z => U.row({ icon: cyl(z), label: fmtQty(z) + ' kg', act: 'posPick', arg: z, go: 'pos-fill-add', replace: true, chev: false });
+      const h = fillScreen(c, U.sheet('All sizes', U.field({ label: 'Search size', ph: 'For example 12.5', lead: 'search', mode: 'decimal' }) +
+        U.sec('Most sold', U.rows(MOST_USED.slice(0, 4).map(row).join(''))) + U.sec('All sizes', U.rows(all.map(row).join('')))));
+      S().many = k; return h; }),
+    notes: { what: 'Search by number, or pick from the most-sold sizes first.', refs: [['Binance', '6f1a5714-eeba-4e2a-aa7e-070de2044eb9', 'search, popular first, then the full list']] }
   });
   const twoSizes = fn => c => { const k = JSON.stringify(S()); P.actions.posType('cyl'); S().lines = [{ size: '14.5', qty: '14.5', count: 2 }, { size: '6', qty: '6', count: 1 }]; const h = fn(c); P.st.pos = JSON.parse(k); return h; };
-  P.def('pos-fill-multi', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'two sizes', render: T(twoSizes(c => fillScreen(c))), notes: { what: 'Add another size adds a second block: size, count and kg. Each block has Remove. One total in the button.', try: ['Tap Add another size.', 'Tap Remove.'], keep: ['Up to 10 lines in one sale.', 'Same-size lines stay as separate rows.', 'Each line keeps its own kg filled and amount.'] } });
+  P.def('pos-fill-multi', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'two sizes', render: T(twoSizes(c => fillScreen(c))), notes: { what: 'Two sizes in one sale: each tapped size becomes a line in “In this sale”. The tiles show the counts (2 and 1). The screen does not get longer for each size.', try: ['Tap 25 kg to add a third size.', 'Tap a line to change or remove it.'], keep: ['Up to 10 lines in one sale.', 'Same-size lines can stay as separate lines.', 'Each line keeps its own kg filled and amount.'] } });
   P.def('pos-fill-nopay', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'missing payment', render: T(c => { const keep = S().pay; S().pay = null; const h = fillScreen(c); S().pay = keep; return h; }), notes: { what: 'The button is off and says why in four words.' } });
-  P.def('pos-fill-veh', { app: 'pos', group: G.sell, title: 'Fill vehicle form', render: T(c => { const k = JSON.stringify(S()); P.actions.posType('veh'); const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'Autogas: kg only. No size or count.' } });
+  P.def('pos-fill-veh', { app: 'pos', group: G.sell, title: 'Fill vehicle form', render: T(c => { const k = JSON.stringify(S()); P.actions.posType('veh'); const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'Autogas: no size or count. Kg filled or Amount (GHS), with quick amounts, as on fuel apps.', keep: ['Kg filled and amount stay linked both ways.', 'Vehicle kg has no decimal limit.'], refs: [['Setel', '8c761e63-b6cd-4221-a9c9-ce54ef536b6e', 'money or volume switch with quick amounts']] } });
   P.def('pos-fill-bulk', { app: 'pos', group: G.sell, title: 'Bulk customer form', render: T(c => { const k = JSON.stringify(S()); P.actions.posType('bulk'); S().cust = 'none'; S().pay = 'Bank transfer'; S().lines = [{ size: '14.5', qty: '14.5', count: 5 }]; const h = fillScreen(c); P.st.pos = JSON.parse(k); return h; }), notes: { what: 'A bulk sale needs a registered bulk customer. Vouchers do not apply.', keep: ['New bulk customers cannot be created here.'] } });
   P.def('pos-cust-results', { app: 'pos', group: G.sell, title: 'Customer search', state: 'results', render: T(c => fillScreen(c, custSheet('results'))), notes: { what: 'Results appear after 3 digits. Tap a name to add it.' } });
   P.def('pos-cust-new', { app: 'pos', group: G.sell, title: 'Customer search', state: 'no match', render: T(c => fillScreen(c, custSheet('nomatch'))), notes: { keep: ['A typed number must be selected, created or cleared before the sale.'] } });
   P.def('pos-cust-failed', { app: 'pos', group: G.sell, title: 'Customer search', state: 'search failed', render: T(c => fillScreen(c, custSheet('fail'))), notes: { what: 'A failed search is no longer shown as “no match”.' } });
-  P.def('pos-rate-missing', { app: 'pos', group: G.sell, title: 'Gas rate unavailable', state: 'manual entry', render: T(c => fillScreen(c, '', true)), notes: { keep: ['Manual entry must work when there is no gas rate.'] } });
+  P.def('pos-rate-missing', { app: 'pos', group: G.sell, title: 'Gas rate unavailable', state: 'manual entry', render: T(c => { S().edit = { i: -1, size: '12.5', qty: '', count: 1 }; return fillScreen(c, fillSheet(c, true), true); }), notes: { what: 'With no gas rate the sheet shows both fields and the cashier types both.', keep: ['Manual entry must work when there is no gas rate.'] } });
 
   function reviewScreen(c, overlay) {
     if (c.wide) return tabletSell(c, overlay);
