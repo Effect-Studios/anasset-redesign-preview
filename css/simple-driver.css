@@ -1,0 +1,127 @@
+/* Driver-only styles for the simple design (map, trip sheet, scanner, drawer).
+   Shared tokens and components live in simple.css. */
+
+/* ---------- trip home: map + one sheet ---------- */
+.drv-home { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.drv-map { flex: 1 1 auto; min-height: 160px; position: relative; overflow: hidden; background: #EEF0F3; }
+.drv-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.drv-sheet { flex: none; max-height: 66%; display: flex; flex-direction: column; background: var(--bg); border-radius: 28px 28px 0 0; margin-top: -24px; position: relative; z-index: 2; box-shadow: 0 -1px 10px rgba(0, 0, 0, .10); }
+.drv-sheet .grab { flex: none; width: 32px; height: 4px; border-radius: 2px; background: var(--field); margin: 12px auto 4px; }
+.drv-sheet > .scroll { flex: 1 1 auto; min-height: 0; }
+.drv-sheet .page { padding-top: 8px; padding-bottom: 4px; }
+.drv-home.portrait .drv-sheet { max-height: 55%; }
+.drv-home.wide { flex-direction: row; }
+.drv-pane { flex: 0 0 400px; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg); }
+.drv-pane > .scroll { flex: 1 1 auto; }
+.drv-pane .page { max-width: none; }
+.drv-pane .foot { border-top: 0; }
+.drv-home.wide .drv-map { flex: 1 1 auto; }
+
+/* Round buttons that float on the map */
+.drv-fab { position: absolute; z-index: 3; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .18), 0 4px 10px rgba(0, 0, 0, .10); }
+.drv-fab.menu { left: 12px; top: 12px; }
+.drv-fab.nav { right: 12px; bottom: 40px; color: var(--primary); }
+.drv-home.wide .drv-fab.nav, .drv-home.portrait .drv-fab.nav { bottom: 40px; }
+.drv-home.wide .drv-fab.nav { bottom: 16px; }
+.drv-mapnet { position: absolute; z-index: 3; right: 12px; top: 20px; }
+.drv-mapnet .net { box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+
+/* Sheet header: what to do now */
+.drv-head { display: flex; align-items: flex-start; gap: 12px; }
+.drv-head h1 { margin: 0; font: 600 calc(24px * var(--fs))/1.2 var(--title); letter-spacing: -.2px; overflow-wrap: anywhere; }
+.drv-head p { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--fs)); }
+.drv-head p.err { color: var(--err); font-weight: 600; }
+.drv-call { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--tint); color: var(--primary); display: grid; place-items: center; cursor: pointer; }
+.drv-prog { height: 4px; border-radius: 2px; background: var(--line); margin: 16px 0 4px; overflow: hidden; }
+.drv-prog i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
+
+/* Thin step bar under the top bar in the unloading flow (no labels) */
+.drv-steps { flex: none; display: flex; gap: 4px; padding: 0 16px 8px; }
+.drv-steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.drv-steps i.on { background: var(--primary); }
+@container (min-width: 600px) { .drv-steps { width: 100%; max-width: 600px; margin: 0 auto; } }
+
+/* Row icon tones */
+.r > .ms.drv-ok { color: var(--ok); }
+.r > .ms.drv-now { color: var(--primary); }
+.r > .ms.drv-err { color: var(--err); }
+.r > .spinner { width: 24px; height: 24px; border-width: 3px; color: var(--primary); }
+.r .stepper { margin: -4px 0; }
+.r .ib { margin-right: -12px; }
+
+/* Code tools */
+.drv-pair { display: flex; gap: 8px; margin: 4px 0 8px; }
+.drv-pair .btn { flex: 1; min-height: 48px; border-radius: 24px; }
+.drv-type { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.drv-type .field { flex: 1; min-width: 0; }
+.drv-type .btn { margin-top: calc(14px * var(--fs) * 1.4 + 6px); min-height: 56px; }
+.drv-none { margin: 8px 0 0; color: var(--muted); }
+
+/* Way bill */
+.drv-add { width: 100%; min-height: 120px; border: 1px dashed var(--field); border-radius: 12px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--primary); font-weight: 600; cursor: pointer; }
+.drv-add.err { border: 2px dashed var(--err); }
+.drv-add .ms { font-size: 32px; }
+.drv-msg { margin-top: 6px; font-size: calc(14px * var(--fs)); color: var(--err); display: flex; gap: 6px; align-items: flex-start; }
+.drv-msg .ms { font-size: 18px; }
+
+/* Camera (always dark: it is a camera) */
+.drv-cam { flex: 1 1 auto; min-height: 260px; position: relative; overflow: hidden; background: #111; }
+.drv-cam::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #1B1B1B 0 14px, #222 14px 28px); opacity: .6; }
+.drv-cam .frame { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; transform: translate(-50%, -50%); border-radius: 20px; border: 3px solid #fff; box-shadow: 0 0 0 2000px rgba(0, 0, 0, .5); }
+.drv-cam .added { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); height: 36px; padding: 0 14px; border-radius: 18px; background: #067647; color: #fff; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: calc(14px * var(--fs)); white-space: nowrap; }
+.drv-cam .added .ms { font-size: 18px; }
+.drv-cam .tip { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; color: #fff; font-weight: 500; font-size: calc(15px * var(--fs)); }
+.drv-scan-info { flex: none; padding: 8px 16px 0; }
+@container (min-width: 600px) { .drv-scan-info { width: 100%; max-width: 600px; margin: 0 auto; } }
+
+/* Drawer */
+.scrim.drv-left { align-items: stretch; justify-content: flex-start; }
+.drv-scrim-x { position: absolute; inset: 0; border: 0; background: none; cursor: default; }
+.drv-drawer { position: relative; z-index: 1; width: min(320px, 84%); height: 100%; background: var(--bg); border-radius: 0 16px 16px 0; display: flex; flex-direction: column; padding: 24px 16px 16px; overflow-y: auto; }
+.drv-drawer .who { display: flex; align-items: center; gap: 12px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+.drv-drawer .who b { display: block; font: 600 calc(20px * var(--fs))/1.2 var(--title); }
+.drv-drawer .who small { display: block; color: var(--muted); font-size: calc(14px * var(--fs)); }
+.drv-drawer .spacer { flex: 1; }
+.drv-drawer .out { color: var(--err); }
+.drv-drawer .out > .ms { color: var(--err); }
+.drv-drawer .ver { color: var(--muted); font-size: calc(13px * var(--fs)); text-align: center; margin-top: 8px; }
+
+/* Splash and skeleton */
+.drv-splash { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.drv-splash .flame { height: 56px; }
+.drv-splash .wm { height: 28px; }
+.drv-profile { display: flex; align-items: center; gap: 16px; padding: 8px 0 16px; }
+.drv-profile b { display: block; font: 600 calc(22px * var(--fs))/1.2 var(--title); }
+.drv-profile .btn.text { padding: 0; min-height: 40px; }
+
+/* ---------- map (quiet, light) ---------- */
+.drv-m-bg { fill: #EEF0F3; }
+.drv-m-park { fill: #DFE7DD; }
+.drv-m-water { fill: #D6E1EB; }
+.drv-m-road { stroke: #FFFFFF; fill: none; stroke-linecap: round; }
+.drv-m-rest { stroke: #9AA1AC; fill: none; stroke-linecap: round; }
+.drv-m-done { stroke: var(--primary); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.drv-m-sdone { fill: var(--primary); stroke: #FFFFFF; }
+.drv-m-snext { fill: #FFFFFF; stroke: #8A919C; }
+.drv-m-scur { fill: var(--primary); stroke: #FFFFFF; }
+.drv-m-halo { fill: var(--primary); opacity: .16; }
+.drv-m-truck { fill: var(--ink); stroke: #FFFFFF; }
+.drv-m-thalo { fill: var(--ink); opacity: .10; }
+.drv-m-station { fill: var(--primary); }
+.drv-m-park-mark { fill: #FFFFFF; stroke: var(--ink); }
+.drv-m-p { fill: var(--ink); font: 700 12px 'Inter', sans-serif; }
+.drv-m-label { fill: #5B616B; font: 600 12px 'Inter', sans-serif; paint-order: stroke; stroke: #EEF0F3; stroke-width: 4px; stroke-linejoin: round; }
+
+.device[data-theme='dark'] .drv-map { background: #1A1D23; }
+.device[data-theme='dark'] .drv-m-bg { fill: #1A1D23; }
+.device[data-theme='dark'] .drv-m-park { fill: #1E2620; }
+.device[data-theme='dark'] .drv-m-water { fill: #16202B; }
+.device[data-theme='dark'] .drv-m-road { stroke: #2C313A; }
+.device[data-theme='dark'] .drv-m-rest { stroke: #6B717C; }
+.device[data-theme='dark'] .drv-m-sdone, .device[data-theme='dark'] .drv-m-scur { stroke: #1A1D23; }
+.device[data-theme='dark'] .drv-m-snext { fill: #1A1D23; stroke: #8A919C; }
+.device[data-theme='dark'] .drv-m-truck { stroke: #1A1D23; }
+.device[data-theme='dark'] .drv-m-park-mark { fill: #1A1D23; }
+.device[data-theme='dark'] .drv-m-label { fill: #A0A4AE; stroke: #1A1D23; }
+.device[data-theme='dark'] .drv-sheet { box-shadow: 0 -1px 10px rgba(0, 0, 0, .5); }
+.device[data-theme='dark'] .drv-fab { background: #262A33; }

@@ -11,7 +11,7 @@
 
   const P = window.P = {
     screens: {}, order: [], actions: {}, groups: {},
-    ui: { dir: 'e', app: 'pos', device: 'phone', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
+    ui: { dir: 'f', app: 'pos', device: 'phone', theme: 'light', fs: 1, net: 'on', role: 'cashier', droleDriver: 'driver' },
     stack: [], cur: null, params: {}
   };
 
@@ -27,10 +27,10 @@
 
   // ---------- persistence ----------
   try {
-    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui-v4') || 'null');
+    const saved = JSON.parse(localStorage.getItem('anasset-preview-ui-v5') || 'null');
     if (saved) Object.assign(P.ui, saved);
   } catch (e) { /* storage unavailable */ }
-  function saveUi() { try { localStorage.setItem('anasset-preview-ui-v4', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
+  function saveUi() { try { localStorage.setItem('anasset-preview-ui-v5', JSON.stringify(P.ui)); } catch (e) { /* ignore */ } }
 
   // ---------- context passed to every screen ----------
   function ctx() {
@@ -61,7 +61,7 @@
     dev.style.height = d.h + 'px';
     dev.style.setProperty('--fs', P.ui.fs);
     els.app.innerHTML = s.render(ctx());
-    if (P.ui.dir && P.ui.dir !== 'a' && P.ui.theme !== 'dark') els.app.querySelectorAll('img[src$="wordmark-white.png"]').forEach(i => { i.src = 'assets/wordmark-navy.png'; });
+    if (P.ui.theme === 'dark') els.app.querySelectorAll('img[src$="wordmark-navy.png"]').forEach(i => { i.src = 'assets/wordmark-white.png'; });
     els.app.querySelectorAll('.app-body').forEach(b => { b.scrollTop = 0; });
     fit();
     renderNav();
@@ -113,6 +113,11 @@
     const t = e.target.closest('[data-go],[data-back],[data-act],[data-jump]');
     if (!t || !els.app.contains(t) && !t.closest('.sh-nav,.sh-notes,.sh-sheet')) return;
     if (t.dataset.jump) { P.jump(t.dataset.jump); closeSheet(); return; }
+    if (t.dataset.act && P.actions[t.dataset.act]) {
+      e.preventDefault();
+      const r = P.actions[t.dataset.act](t.dataset.arg, t, ctx());
+      if (!t.dataset.go && !t.hasAttribute('data-back')) { if (r !== false) render(); return; }
+    }
     if (t.hasAttribute('data-back')) { e.preventDefault(); P.back(); return; }
     if (t.dataset.go) {
       e.preventDefault();
@@ -121,20 +126,15 @@
       P.go(t.dataset.go, params, t.hasAttribute('data-replace'));
       return;
     }
-    if (t.dataset.act && P.actions[t.dataset.act]) {
-      e.preventDefault();
-      const r = P.actions[t.dataset.act](t.dataset.arg, t, ctx());
-      if (r !== false) render();
-    }
   }
 
   // ---------- side panels ----------
   function renderNav() {
     const app = P.ui.app;
     const guide = app === 'pos'
-      ? [['pos-home', 'Sell gas and confirm a sale'], ['pos-fill', 'Phone: fill form and review'], ['pos-dup-possible', 'Duplicate warning'], ['pos-receipt', 'Receipt with New sale'], ['pos-shift', 'Shift readings'], ['pos-sup-home', 'Supervisor reports']]
+      ? [['pos-home', 'Sell gas'], ['pos-fill', 'Fill a cylinder'], ['pos-review', 'Review and confirm'], ['pos-history', 'Sales today'], ['pos-shift', 'Shift'], ['pos-sup-home', 'Supervisor reports']]
       : [['drv-home-active', 'Trip sheet on the map'], ['drv-unload-handover', 'Record cylinders handed over'], ['drv-unload-submit', 'Review and submit a delivery'], ['drv-home-return', 'Return the truck'], ['drv-dropoff', 'Record the parking point'], ['drv-home-due', 'Start a trip']];
-    let html = '<div class="sh-guide"><b>Start here</b><span>One calibrated design. Every value comes from the Anasset admin app, Android sizes and real apps. Tap a step, then use the app as a cashier or driver would.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
+    let html = '<div class="sh-guide"><b>Start here</b><span>Simple design: one job, one number and one button per screen. Tap a step, then use the app as a cashier or driver would.</span>' + guide.map((g, i) => '<button data-jump="' + g[0] + '"><i>' + (i + 1) + '</i>' + g[1] + '</button>').join('') + '</div>';
     let group = null;
     P.order.forEach(id => {
       const s = P.screens[id];
@@ -151,8 +151,7 @@
 
   function renderNotes(s) {
     const n = s.notes || {};
-    const DIRN = { e: 'Calibrated design · Anasset admin rules, Android sizes, real app patterns', d: 'Direction D · Native Android, Material 3 Expressive', a: 'Direction A · Navy chrome, light work area', b: 'Direction B · Sky counter with product pictures', c: 'Direction C · Clean white with gradient selection' };
-    let h = '<div class="tag" style="margin-bottom:10px">' + DIRN[P.ui.dir || 'a'] + '</div><h2>' + esc(s.title) + '</h2><div class="where">' + esc(s.group) + (s.state ? ' · ' + esc(s.state) : '') + '</div>';
+        let h = '<div class="tag" style="margin-bottom:10px">Simple design · 19 Dec 2026</div><h2>' + esc(s.title) + '</h2><div class="where">' + esc(s.group) + (s.state ? ' · ' + esc(s.state) : '') + '</div>';
     if (n.what) h += '<p>' + n.what + '</p>';
     if (n.roles) h += '<h4>Who sees it</h4><p>' + n.roles + '</p>';
     if (n.changed && n.changed.length) h += '<h4>What changes</h4><ul>' + n.changed.map(x => '<li>' + x + '</li>').join('') + '</ul>';
@@ -221,8 +220,7 @@
     els.sheetControls = document.querySelector('.sh-sheet .ctl');
 
     document.addEventListener('pointerdown', e => {
-      if (!['d', 'e'].includes(P.ui.dir || 'e')) return;
-      const t = e.target.closest('.device .btn, .device .btn-commit, .device .li, .device .choice, .device .stype, .device .navbar button, .device .rcpt, .device .chip, .device .icon-btn, .device .stepper button, .device .m3-rail button');
+      const t = e.target.closest('.device .btn, .device .r.tap, .device .chip, .device .fc, .device .navbar button, .device .rail button, .device .ib, .device .stepper button');
       if (!t) return;
       const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1;
       const size = Math.max(r.width, r.height) * 2 / k;
@@ -250,8 +248,7 @@
     const q = new URLSearchParams(location.search);
     if (window.innerWidth <= 760 && !q.get('device') && DEVICES[P.ui.device].w > 600) P.ui.device = 'phone';
     if (q.get('device') && DEVICES[q.get('device')]) P.ui.device = q.get('device');
-    if (['a', 'b', 'c', 'd', 'e'].includes(q.get('dir'))) P.ui.dir = q.get('dir');
-    if (q.get('theme')) P.ui.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+        if (q.get('theme')) P.ui.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
     if (q.get('fs')) P.ui.fs = parseFloat(q.get('fs')) || 1;
     if (q.get('net')) P.ui.net = q.get('net') === 'off' ? 'off' : 'on';
     if (q.get('role')) P.ui.role = q.get('role');
