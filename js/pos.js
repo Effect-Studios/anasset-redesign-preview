@@ -192,17 +192,16 @@
       (why ? '<p class="why">' + why + '</p>' : '') +
       (isNew ? '' : U.btn('Remove from order', { kind: 'danger-text', block: true, act: 'posEditRemove', back: true })));
   }
-  // Payment: one row. Cash and Mobile Money first; Card, Bank transfer and Cheque sit under "Other".
-  // Wide tablet panes show all five in one row. No default, as in the app.
-  const PAY_TOP = ['Cash', 'Mobile Money'];
-  const payChips = all => { const p = S().pay;
-    if (all) return U.sec('Payment', U.chips(PAY.map(x => ({ label: x, on: p === x, act: 'posPay', arg: x })), 'pay all', 'Payment method'));
-    const other = !!p && !PAY_TOP.includes(p);
-    return U.sec('Payment', U.chips(PAY_TOP.map(x => ({ label: x, on: p === x, act: 'posPay', arg: x })).concat([{ label: (other ? p : 'Other') + ic('expand_more', 'sm'), on: other, go: 'pos-pay-other' }]), 'pay', 'Payment method')); };
-  const paySheet = () => U.sheet('Payment', U.rows(PAY.map(x => U.row({ label: x, act: 'posPay', arg: x, back: true, chev: false, right: S().pay === x ? ic('check') : '' })).join('')));
+  // Payment: one row that opens a list, the same way as Customer and Add a size. No default, as in the app.
+  const PAY_ICON = { 'Cash': 'payments', 'Mobile Money': 'smartphone', 'Card': 'credit_card', 'Bank transfer': 'account_balance', 'Cheque': 'receipt' };
+  const payRow = () => { const p = S().pay;
+    return U.sec('Payment', U.rows(p
+      ? U.row({ icon: PAY_ICON[p], label: p, go: 'pos-pay-other' })
+      : U.row({ icon: 'payments', label: 'Payment method', value: 'Choose', tone: 'muted', go: 'pos-pay-other' }))); };
+  const paySheet = () => U.sheet('Payment method', U.rows(PAY.map(x => U.row({ icon: PAY_ICON[x], label: x, act: 'posPay', arg: x, back: true, chev: false, cls: S().pay === x ? 'picked' : '', right: S().pay === x ? ic('check', 'on') : '' })).join('')));
   function saleForm(c, manual) {
     return (manual ? U.notice('warn', 'error', 'Gas rate missing. Enter amounts.', U.btn('Reload', { kind: 'text', act: 'toastPos', arg: 'Gas rate updated.' })) : '') +
-      U.rows(customerRow(c)) + lineEditor(c, manual) + payChips(c.wide);
+      U.rows(customerRow(c)) + lineEditor(c, manual) + payRow();
   }
   function whyOff(c) {
     const s = S();
@@ -283,8 +282,12 @@
     notes: { what: 'The sale is an order list. “Add a size” works like “Add customer”: it opens a sheet. Step 1 picks the size. Step 2 takes the kg filled, the amount and the number of cylinders. “Add to order” puts the line in the list. Repeat for each line.', changed: ['The size dropdown is gone. Sizes are picked in a sheet, the same way as the customer.', 'Each line is one size with its own kg, amount and cylinder count.', 'The same size can be added again as its own line, for example one full 6 kg and one 6 kg with 3 kg.'], try: ['Tap “Add a size”, then 6 kg.', 'Type 3 in Kg filled, or tap Full.', 'Tap Add to order.', 'Tap a line to change or remove it.'], keep: ['Sizes come from Remote Config `cylinder_capacities`: 3, 6, 12.5, 14.5, 25, 35, 45, 52 and 55 kg today.', 'Up to 10 lines in one sale.', 'Kg filled allows at most 2 decimals.'],
       refs: REF_ORDER }
   });
-  P.def('pos-pay-other', { app: 'pos', group: G.sell, title: 'Payment', state: 'other methods', render: T(c => { const prev = P.stack.length ? P.stack[P.stack.length - 1].id : 'pos-fill'; const under = P.screens[prev] && prev !== 'pos-pay-other' ? P.screens[prev].render(c).replace(/<div class="snack"[\s\S]*$/, '') : fillScreen(c); return under + paySheet(); }),
-    notes: { what: 'All five methods in a short list. Tap one to choose it and close the sheet.', refs: [['Setel', '8c761e63-b6cd-4221-a9c9-ce54ef536b6e', 'common choices first, then “Other”']] } });
+  P.def('pos-pay-other', { app: 'pos', group: G.sell, title: 'Payment method', state: 'sheet', render: T(c => { const top = P.stack.length ? P.stack[P.stack.length - 1] : null, prev = top ? top.id : 'pos-fill';
+      // Draw the screen below with its own params, so it is not reset.
+      const own = P.params; if (top) P.params = top.params || {};
+      const under = P.screens[prev] && prev !== 'pos-pay-other' ? P.screens[prev].render(c).replace(/<div class="snack"[\s\S]*$/, '') : fillScreen(c);
+      P.params = own; return under + paySheet(); }),
+    notes: { what: 'Payment works like Customer and Add a size: tap the row, pick from the list. The list shows all five methods with the chosen one ticked. Tap one to choose it and close the sheet.', keep: ['No method is chosen by default, as in the app.'], refs: [['Gojek', '8aa2b885-107e-4b82-8f35-45c475800599', '“Select a payment method” sheet over the purchase, an icon per method, the chosen one marked'], ['Careem', '4d525d6e-1aef-4c37-963c-0c8b6cc72816', 'payment methods in a sheet, cash next to cards']] } });
   P.def('pos-fill-empty', { app: 'pos', group: G.sell, title: 'Fill cylinder form', state: 'empty', render: T(c => { P.params = P.params || {}; if (!P.params.fresh) { P.params.fresh = true; Object.assign(S(), { lines: [], pay: null, edit: null }); } return fillScreen(c); }), notes: { what: 'A new sale shows the customer row and “Add a size”. The button says what to do first.', try: ['Tap “Add a size”.'], refs: REF_ORDER } });
   P.def('pos-add-size', {
     app: 'pos', group: G.sell, title: 'Add a size', state: 'step 1: size', render: T(c => { if (!S().edit) S().edit = newEdit(); return fillScreen(c, sizeSheet(c)); }),
@@ -299,7 +302,7 @@
     notes: { what: 'Step 2. Kg filled, then Amount, then Cylinders. Type the kg or the amount and the other fills in. Full fills the kg for this size. Change size goes back to step 1.', try: ['Type 3 in Kg filled.', 'Or type 100 in Amount.', 'Tap + for 2 cylinders.', 'Tap Add to order.'], keep: ['Kg filled and amount stay linked both ways, as in the app today.', 'The rate includes the customer’s extra charge per kg when there is one.', 'Count is 1 to 100.'],
       refs: [['Uber Eats', '11050e02-1d39-4da9-a364-bc160b4ed137', 'item sheet with a count and “Add · price” in one button']] }
   });
-  P.def('pos-fill-edit', { app: 'pos', group: G.sell, title: 'Change a line', state: 'step 2 for a line', render: T(c => { if (!S().edit || S().edit.i < 0) P.actions.posEdit(0); return fillScreen(c, fillSheet(c)); }), notes: { what: 'Tapping a line opens step 2 with its values, Save and Remove from order. Change size goes to step 1.', refs: [['Burger King', 'ca2327c9-57a2-42de-9235-2424aa0c59e3', 'Edit and Remove on each order line']] } });
+  P.def('pos-fill-edit', { app: 'pos', group: G.sell, title: 'Change a line', state: 'step 2 for a line', render: T(c => { const s = S(); if (!s.lines.length) s.lines = [{ size: '14.5', qty: '14.5', count: 2 }]; if (!s.edit || s.edit.i < 0 || !s.lines[s.edit.i]) P.actions.posEdit(0); return fillScreen(c, fillSheet(c)); }), notes: { what: 'Tapping a line opens step 2 with its values, Save and Remove from order. Change size goes to step 1.', refs: [['Burger King', 'ca2327c9-57a2-42de-9235-2424aa0c59e3', 'Edit and Remove on each order line']] } });
   // Sample order: two 6 kg lines with different fills, to show that a size can repeat.
   const ORDER = [{ size: '14.5', qty: '14.5', count: 2 }, { size: '6', qty: '6', count: 1 }, { size: '6', qty: '3', count: 1 }, { size: '12.5', qty: '5', count: 1, amt: 100 }];
   const withLines = (lines, fn) => c => { const k = JSON.stringify(S()); P.actions.posType('cyl'); S().lines = JSON.parse(JSON.stringify(lines)); const h = fn(c); P.st.pos = JSON.parse(k); return h; };
@@ -378,7 +381,7 @@
       const off = c.off ? U.notice('warn', 'cloud_off', 'Offline. Last stock count.') : '';
       if (c.wide) {
         const left = '<div class="pane">' + U.bar({ back: true, title: 'Accessories', off: c.off, right: U.barIcon('search', 'Search', {}) }) + U.body(off + accRows(), { top: true }) + '</div>';
-        const right = '<div class="pane side">' + U.bar({ title: 'Basket' }) + U.body(U.hcard('Basket', M(155), '3 items') + basketRows() + payChips()) + U.foot(U.btn('Confirm sale', { act: 'posAcc', go: S().pay ? 'pos-processing' : null, disabled: !S().pay }), S().pay ? '' : 'Choose a payment method') + '</div>';
+        const right = '<div class="pane side">' + U.bar({ title: 'Basket' }) + U.body(U.hcard('Basket', M(155), '3 items') + basketRows() + payRow()) + U.foot(U.btn('Confirm sale', { act: 'posAcc', go: S().pay ? 'pos-processing' : null, disabled: !S().pay }), S().pay ? '' : 'Choose a payment method') + '</div>';
         return '<div class="panes">' + left + right + '</div>';
       }
       return sub(c, 'Accessories', off + accRows(), U.foot(U.btn('View basket', { amt: M(155), go: 'pos-basket' })), U.barIcon('search', 'Search', {}));
@@ -394,7 +397,7 @@
     app: 'pos', group: G.acc, title: 'Basket', render: T(c => {
       if (c.wide) return P.screens['pos-acc'].render(c);
       const why = S().pay ? '' : 'Choose a payment method';
-      return sub(c, 'Basket', basketRows() + U.sec('Customer', U.rows(customerRow(c))) + payChips(), U.foot(U.btn('Confirm sale', { amt: M(155), act: 'posAcc', go: why ? null : 'pos-processing', disabled: !!why }), why));
+      return sub(c, 'Basket', basketRows() + U.sec('Customer', U.rows(customerRow(c))) + payRow(), U.foot(U.btn('Confirm sale', { amt: M(155), act: 'posAcc', go: why ? null : 'pos-processing', disabled: !!why }), why));
     })
   });
   P.def('pos-basket-empty', { app: 'pos', group: G.acc, title: 'Basket', state: 'empty', render: T(c => U.bar({ back: true, title: 'Basket' }) + U.empty('shopping_basket', 'Basket is empty', '', U.btn('Add accessories', { kind: 'tonal', small: true, block: false, back: true }))) });
